@@ -906,4 +906,73 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dateFormatLabel => 'Formato de fecha';
+
+  @override
+  String keySavedMasked(String key) {
+    return 'Clave guardada: $key';
+  }
+
+  @override
+  String get keyWorks => 'La clave funciona.';
+
+  @override
+  String keyRejected(String provider) {
+    return '$provider rechazó esta clave. Revísala y pégala de nuevo.';
+  }
+
+  @override
+  String get keyUnchecked => 'Clave guardada. No se pudo comprobar ahora.';
+
+  @override
+  String get testKey => 'Probar clave';
+
+  @override
+  String get choosePhotos => 'Elegir fotos o capturas';
+
+  @override
+  String get importFiles => 'Importar PDF o archivos';
+
+  @override
+  String readingNofM(int n, int m) {
+    return 'Leyendo $n de $m…';
+  }
+
+  @override
+  String readCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se leyeron $count recibos.',
+      one: 'Se leyó 1 recibo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needCheckCount(int count) {
+    return '$count necesitan revisión.';
+  }
+
+  @override
+  String failedCount(int count) {
+    return '$count no se pudieron leer.';
+  }
+
+  @override
+  String get takeAnotherTitle => '¿Hacer otra foto?';
+
+  @override
+  String get takeAnotherBody =>
+      'Añade el siguiente recibo o pulsa Listo para empezar a leer.';
+
+  @override
+  String get takeAnother => 'Hacer otra';
+
+  @override
+  String get done => 'Listo';
+
+  @override
+  String sentCountTo(int count, String email) {
+    return 'Se enviaron $count a $email.';
+  }
 }

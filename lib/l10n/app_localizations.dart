@@ -1616,6 +1616,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date format'**
   String get dateFormatLabel;
+
+  /// No description provided for @keySavedMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved key: {key}'**
+  String keySavedMasked(String key);
+
+  /// No description provided for @keyWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Key works.'**
+  String get keyWorks;
+
+  /// No description provided for @keyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} rejected this key. Check it and paste it again.'**
+  String keyRejected(String provider);
+
+  /// No description provided for @keyUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Key saved. Couldn\'t check it right now.'**
+  String get keyUnchecked;
+
+  /// No description provided for @testKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Test key'**
+  String get testKey;
+
+  /// No description provided for @choosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos or screenshots'**
+  String get choosePhotos;
+
+  /// No description provided for @importFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDFs or files'**
+  String get importFiles;
+
+  /// No description provided for @readingNofM.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading {n} of {m}…'**
+  String readingNofM(int n, int m);
+
+  /// No description provided for @readCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Read 1 receipt.} other{Read {count} receipts.}}'**
+  String readCount(int count);
+
+  /// No description provided for @needCheckCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need a check.'**
+  String needCheckCount(int count);
+
+  /// No description provided for @failedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} couldn\'t be read.'**
+  String failedCount(int count);
+
+  /// No description provided for @takeAnotherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take another photo?'**
+  String get takeAnotherTitle;
+
+  /// No description provided for @takeAnotherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the next receipt, or tap Done to start reading.'**
+  String get takeAnotherBody;
+
+  /// No description provided for @takeAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Take another'**
+  String get takeAnother;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @sentCountTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {count} to {email}.'**
+  String sentCountTo(int count, String email);
 }
 
 class _AppLocalizationsDelegate

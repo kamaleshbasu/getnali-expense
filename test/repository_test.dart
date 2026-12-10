@@ -132,4 +132,32 @@ void main() {
     expect(await repo.archivedOffPhoneBetween(from, to), isEmpty);
     expect((await repo.withImagesBetween(from, to)).single.imagePath, '/tmp/b.jpg');
   });
+
+  test('several receipts from one shared file share status and fall back to the photo date', () async {
+    final cats = await repo.categories();
+    const origin = ReceiptOrigin(source: 'invitee', submissionId: 's9');
+    final undated = ExtractedReceipt.parse(jsonEncode({
+      ...jsonDecode(x(merchant: 'Wise').rawJson) as Map<String, dynamic>,
+      'date': '',
+    }));
+    final a = await repo.saveExtracted(
+        x: x(merchant: 'A'), baseCurrency: 'EUR', origin: origin, categories: cats);
+    final b = await repo.saveExtracted(
+      x: undated,
+      baseCurrency: 'EUR',
+      origin: origin.part(2),
+      categories: cats,
+      fallbackDate: DateTime(2026, 11, 16),
+      partNote: 'Receipt 2 of 2 in this file.',
+    );
+    final rb = (await repo.byId(b))!;
+    expect(rb.submissionId, 's9#2');
+    expect(rb.purchaseDate, DateTime(2026, 11, 16));
+    expect(rb.notes, contains('Receipt 2 of 2'));
+    expect(rb.notes, contains('Using the date the image was taken'));
+
+    await repo.setStatusForSubmission('s9', 'rejected');
+    expect((await repo.byId(a))!.status, 'rejected');
+    expect((await repo.byId(b))!.status, 'rejected');
+  });
 }

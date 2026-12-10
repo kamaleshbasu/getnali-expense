@@ -42,5 +42,5 @@ jobs:
       - name: Patch
         if: inputs.platform == 'both' || inputs.platform == matrix.platform
         run: |
-          echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}","APP_LINK":"${{ vars.APP_LINK || 'https://getnali.com/expenses' }}"}' > config/env.json
+          echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}","APP_LINK":"${{ vars.APP_LINK || 'https://expenses.getnali.com' }}"}' > config/env.json
           shorebird patch ${{ matrix.platform }} --release-version=${{ inputs.release_version }} -- --dart-define-from-file=config/env.json

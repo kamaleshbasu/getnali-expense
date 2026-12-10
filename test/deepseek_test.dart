@@ -35,7 +35,7 @@ void main() {
     );
     expect(jsonDecode(out)['merchant'], 'A');
     expect(sent['response_format'], {'type': 'json_object'});
-    expect(sent['messages'][0]['content'], contains('"is_receipt"'));
+    expect(sent['messages'][0]['content'], contains('"receipts"'));
     expect(sent['messages'][1]['content'][0]['type'], 'image_url');
   });
 

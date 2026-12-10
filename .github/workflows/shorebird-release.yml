@@ -32,7 +32,7 @@ jobs:
           cache: true
       - name: Write build config
         run: |
-          echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}","APP_LINK":"${{ vars.APP_LINK || 'https://getnali.com/expenses' }}"}' > config/env.json
+          echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}","APP_LINK":"${{ vars.APP_LINK || 'https://expenses.getnali.com' }}"}' > config/env.json
       - name: Release
         run: shorebird release ${{ inputs.platform }} -- --dart-define-from-file=config/env.json
       - uses: actions/upload-artifact@v4

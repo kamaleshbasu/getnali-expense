@@ -546,5 +546,76 @@
   "accountHintHolded": "Number then name, e.g. 62900000 Otros servicios",
   "paymentAccount": "Paid from account",
   "taxType": "Tax type",
-  "dateFormatLabel": "Date format"
+  "dateFormatLabel": "Date format",
+  "keySavedMasked": "Saved key: {key}",
+  "@keySavedMasked": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "keyWorks": "Key works.",
+  "keyRejected": "{provider} rejected this key. Check it and paste it again.",
+  "@keyRejected": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUnchecked": "Key saved. Couldn't check it right now.",
+  "testKey": "Test key",
+  "choosePhotos": "Choose photos or screenshots",
+  "importFiles": "Import PDFs or files",
+  "readingNofM": "Reading {n} of {m}…",
+  "@readingNofM": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "readCount": "{count, plural, =1{Read 1 receipt.} other{Read {count} receipts.}}",
+  "@readCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "needCheckCount": "{count} need a check.",
+  "@needCheckCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failedCount": "{count} couldn't be read.",
+  "@failedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takeAnotherTitle": "Take another photo?",
+  "takeAnotherBody": "Add the next receipt, or tap Done to start reading.",
+  "takeAnother": "Take another",
+  "done": "Done",
+  "sentCountTo": "Sent {count} to {email}.",
+  "@sentCountTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

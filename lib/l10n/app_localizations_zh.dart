@@ -853,4 +853,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dateFormatLabel => '日期格式';
+
+  @override
+  String keySavedMasked(String key) {
+    return '已保存的密钥：$key';
+  }
+
+  @override
+  String get keyWorks => '密钥可用。';
+
+  @override
+  String keyRejected(String provider) {
+    return '$provider 拒绝了此密钥。请检查后重新粘贴。';
+  }
+
+  @override
+  String get keyUnchecked => '密钥已保存，但暂时无法验证。';
+
+  @override
+  String get testKey => '测试密钥';
+
+  @override
+  String get choosePhotos => '选择照片或截图';
+
+  @override
+  String get importFiles => '导入 PDF 或文件';
+
+  @override
+  String readingNofM(int n, int m) {
+    return '正在识别第 $n/$m 个…';
+  }
+
+  @override
+  String readCount(int count) {
+    return '已识别 $count 张收据。';
+  }
+
+  @override
+  String needCheckCount(int count) {
+    return '$count 张需要核对。';
+  }
+
+  @override
+  String failedCount(int count) {
+    return '$count 个无法识别。';
+  }
+
+  @override
+  String get takeAnotherTitle => '再拍一张？';
+
+  @override
+  String get takeAnotherBody => '添加下一张收据，或点按“完成”开始识别。';
+
+  @override
+  String get takeAnother => '再拍一张';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String sentCountTo(int count, String email) {
+    return '已向 $email 发送 $count 个。';
+  }
 }

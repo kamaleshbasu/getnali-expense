@@ -33,8 +33,7 @@ class SyncService {
           continue;
         }
         try {
-          await importOne(s);
-          result.imported++;
+          result.imported += (await importOne(s)).length;
         } on MissingApiKeyException catch (e) {
           result.lastError = e.toString();
           break;
@@ -52,9 +51,10 @@ class SyncService {
     return result;
   }
 
-  Future<String> importOne(Submission s) async {
+  /// Returns the new receipt ids (a shared file can hold several receipts).
+  Future<List<String>> importOne(Submission s) async {
     final bytes = await collab.download(s.storagePath);
-    final id = await extraction.process(
+    final ids = await extraction.process(
       bytes,
       s.mimeType,
       origin: ReceiptOrigin(
@@ -65,7 +65,7 @@ class SyncService {
       ),
     );
     await collab.markImported(s.id);
-    return id;
+    return ids;
   }
 
   /// Owner overrides the default for one submission.
@@ -73,7 +73,7 @@ class SyncService {
     await collab.setSubmissionStatus(s.id, accept ? 'accepted' : 'rejected');
     final local = await repo.bySubmission(s.id);
     if (local != null) {
-      await repo.setStatus(local.id, accept ? 'accepted' : 'rejected');
+      await repo.setStatusForSubmission(s.id, accept ? 'accepted' : 'rejected');
     } else if (accept) {
       await importOne(s);
     }

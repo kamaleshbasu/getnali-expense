@@ -18,7 +18,18 @@ import '../../widgets/common.dart';
 
 enum _Source { camera, library, file }
 
+/// One picked photo or file.
+class _Picked {
+  _Picked(this.bytes, this.mime, this.source, {this.name, this.lastModified});
+  final Uint8List bytes;
+  final String mime;
+  final String source;
+  final String? name;
+  final DateTime? lastModified;
+}
+
 /// Add-receipt flow: pick a source, pick a destination, read and save.
+/// Photos and files can be picked several at a time.
 Future<void> startCapture(BuildContext context, WidgetRef ref) async {
   final shared = ref.read(sharedWithMeProvider).value ?? const <Ledger>[];
   final result = await showModalBottomSheet<(_Source, Ledger?)>(
@@ -29,49 +40,84 @@ Future<void> startCapture(BuildContext context, WidgetRef ref) async {
   if (result == null || !context.mounted) return;
   final (source, ledger) = result;
 
-  final picked = await _pick(source);
-  if (picked == null || !context.mounted) return;
-  final (bytes, mime, srcName) = picked;
+  final picked = await _pick(context, source);
+  if (picked.isEmpty || !context.mounted) return;
 
   if (ledger != null) {
-    await _submitToLedger(context, ref, ledger, bytes, mime);
+    await _submitToLedger(context, ref, ledger, picked);
     return;
   }
-  await _extractAndOpen(context, ref, bytes, mime, srcName);
+  await _extractAll(context, ref, picked);
 }
 
-Future<(Uint8List, String, String)?> _pick(_Source s) async {
+Future<_Picked?> _x(XFile x, String source) async => _Picked(
+  await x.readAsBytes(),
+  x.mimeType ?? mimeFromExtension(x.name),
+  source,
+  name: x.name,
+  lastModified: await x.lastModified().then<DateTime?>((d) => d, onError: (_) => null),
+);
+
+Future<List<_Picked>> _pick(BuildContext context, _Source s) async {
+  final picker = ImagePicker();
   switch (s) {
     case _Source.camera:
+      // One shot at a time, with the option to take another before reading.
+      final out = <_Picked>[];
+      while (true) {
+        final x = await picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: 2000,
+          maxHeight: 2000,
+          imageQuality: 90,
+          requestFullMetadata: false,
+        );
+        if (x == null) break;
+        final p = await _x(x, 'camera');
+        if (p != null) out.add(p);
+        if (!context.mounted) break;
+        final more = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(ctx.l10n.takeAnotherTitle),
+            content: Text(ctx.l10n.takeAnotherBody),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.l10n.done)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.l10n.takeAnother)),
+            ],
+          ),
+        );
+        if (more != true) break;
+      }
+      return out;
     case _Source.library:
-      final x = await ImagePicker().pickImage(
-        source: s == _Source.camera ? ImageSource.camera : ImageSource.gallery,
-        maxWidth: 2000,
-        maxHeight: 2000,
-        imageQuality: 90,
-        requestFullMetadata: false,
-      );
-      if (x == null) return null;
-      return (await x.readAsBytes(), 'image/jpeg', s == _Source.camera ? 'camera' : 'library');
+      final xs = await picker.pickMultiImage(maxWidth: 2000, maxHeight: 2000, imageQuality: 90);
+      return [for (final x in xs) ?await _x(x, 'library')];
     case _Source.file:
       final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic'],
       );
-      if (files.isEmpty) return null;
-      final f = files.first;
-      final mime = mimeFromExtension(f.name);
-      return (await f.xFile.readAsBytes(), mime, mime == 'application/pdf' ? 'pdf' : 'file');
+      final out = <_Picked>[];
+      for (final f in files) {
+        final mime = mimeFromExtension(f.name);
+        out.add(
+          _Picked(
+            await f.xFile.readAsBytes(),
+            mime,
+            mime == 'application/pdf' ? 'pdf' : 'file',
+            name: f.name,
+            lastModified: await f.xFile.lastModified().then<DateTime?>((d) => d, onError: (_) => null),
+          ),
+        );
+      }
+      return out;
   }
 }
 
-Future<void> _extractAndOpen(
-  BuildContext context,
-  WidgetRef ref,
-  Uint8List bytes,
-  String mime,
-  String source,
-) async {
+/// Reads each file in turn (one at a time keeps within API rate limits and
+/// phone memory), then opens the receipt, or the list when there are several.
+Future<void> _extractAll(BuildContext context, WidgetRef ref, List<_Picked> files) async {
   final settings = ref.read(settingsProvider);
   if (!settings.aiConsent.contains(settings.provider)) {
     final ok = await _askConsent(context, settings.provider);
@@ -80,42 +126,102 @@ Future<void> _extractAndOpen(
   }
   if (!context.mounted) return;
 
+  final progress = ValueNotifier<(int, int)>((1, files.length));
   final nav = Navigator.of(context, rootNavigator: true);
   showDialog<void>(
     context: context,
     barrierDismissible: false,
     useRootNavigator: true,
-    builder: (_) => const _ReadingDialog(),
+    builder: (_) => _ReadingDialog(progress),
   );
+  final ids = <String>[];
+  var failed = 0;
+  String? lastError;
   try {
-    final id = await ref.read(extractionProvider).process(bytes, mime, origin: ReceiptOrigin(source: source));
-    nav.pop();
-    if (context.mounted) context.push('/receipt/$id');
+    for (var i = 0; i < files.length; i++) {
+      progress.value = (i + 1, files.length);
+      final f = files[i];
+      try {
+        ids.addAll(
+          await ref
+              .read(extractionProvider)
+              .process(
+                f.bytes,
+                f.mime,
+                origin: ReceiptOrigin(source: f.source),
+                fileName: f.name,
+                lastModified: f.lastModified,
+              ),
+        );
+      } on MissingApiKeyException {
+        rethrow;
+      } on MissingConsentException {
+        rethrow;
+      } catch (e) {
+        failed++;
+        lastError = '$e';
+      }
+    }
   } on MissingApiKeyException catch (e) {
     nav.pop();
     if (context.mounted) {
       showSnack(context, e.toString());
       context.go('/settings');
     }
-  } catch (e) {
+    return;
+  } on MissingConsentException catch (e) {
     nav.pop();
-    if (context.mounted) showSnack(context, context.l10n.errReadReceipt('$e'));
+    if (context.mounted) showSnack(context, e.toString());
+    return;
   }
+  nav.pop();
+  progress.dispose();
+  if (!context.mounted) return;
+
+  final l = context.l10n;
+  if (ids.isEmpty) {
+    showSnack(context, l.errReadReceipt(lastError ?? ''));
+    return;
+  }
+  if (ids.length == 1 && failed == 0) {
+    context.push('/receipt/${ids.single}');
+    return;
+  }
+  final repo = ref.read(repoProvider);
+  var needCheck = 0;
+  for (final id in ids) {
+    if ((await repo.byId(id))?.needsReview ?? false) needCheck++;
+  }
+  if (!context.mounted) return;
+  context.go('/receipts');
+  showSnack(
+    context,
+    [
+      l.readCount(ids.length),
+      if (needCheck > 0) l.needCheckCount(needCheck),
+      if (failed > 0) l.failedCount(failed),
+    ].join(' '),
+  );
 }
 
-Future<void> _submitToLedger(
-  BuildContext context,
-  WidgetRef ref,
-  Ledger ledger,
-  Uint8List bytes,
-  String mime,
-) async {
+Future<void> _submitToLedger(BuildContext context, WidgetRef ref, Ledger ledger, List<_Picked> files) async {
   final collab = ref.read(collabProvider);
   if (collab == null) return;
+  var sent = 0;
   try {
-    final doc = await ExtractionService.prepare(bytes, mime);
-    await collab.submit(ledger.id, doc.bytes, doc.mimeType);
-    if (context.mounted) showSnack(context, context.l10n.sentTo(ledger.ownerEmail));
+    for (final f in files) {
+      final doc = await ExtractionService.prepare(f.bytes, f.mime);
+      await collab.submit(ledger.id, doc.bytes, doc.mimeType);
+      sent++;
+    }
+    if (context.mounted) {
+      showSnack(
+        context,
+        sent == 1
+            ? context.l10n.sentTo(ledger.ownerEmail)
+            : context.l10n.sentCountTo(sent, ledger.ownerEmail),
+      );
+    }
   } catch (e) {
     if (context.mounted) showSnack(context, context.l10n.errSend('$e'));
   }
@@ -174,12 +280,12 @@ class _CaptureSheetState extends State<_CaptureSheet> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: Text(context.l10n.choosePhoto),
+              title: Text(context.l10n.choosePhotos),
               onTap: () => Navigator.pop(context, (_Source.library, _target)),
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: Text(context.l10n.importFile),
+              title: Text(context.l10n.importFiles),
               onTap: () => Navigator.pop(context, (_Source.file, _target)),
             ),
           ],
@@ -190,16 +296,24 @@ class _CaptureSheetState extends State<_CaptureSheet> {
 }
 
 class _ReadingDialog extends StatelessWidget {
-  const _ReadingDialog();
+  const _ReadingDialog(this.progress);
+  final ValueNotifier<(int, int)> progress;
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     child: AlertDialog(
       content: Row(
         children: [
-          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 16),
-          Expanded(child: Text(context.l10n.readingReceipt)),
+          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: ValueListenableBuilder(
+              valueListenable: progress,
+              builder: (context, p, _) =>
+                  Text(p.$2 > 1 ? context.l10n.readingNofM(p.$1, p.$2) : context.l10n.readingReceipt),
+            ),
+          ),
         ],
       ),
     ),

@@ -1,4 +1,4 @@
-// Emails a 6-digit password-reset code via Resend, not Supabase's mailer.
+// Emails a password-reset code (6 digits; OTP length is set in Auth > Email) via Resend, not Supabase's mailer.
 // admin.generateLink({ type: "recovery" }) mints the OTP without sending it.
 // The app calls auth.verifyOTP(email, token, type: recovery), then updateUser(password).
 // Public endpoint (deploy with verify_jwt off); throttled per email and per IP.
