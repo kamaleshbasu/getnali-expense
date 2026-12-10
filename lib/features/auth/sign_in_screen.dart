@@ -33,10 +33,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _error = null;
     });
     try {
-      await _sb.auth.signInWithOtp(email: email, shouldCreateUser: true);
+      // Our edge function mints the code and emails it via Resend, so sign-in
+      // isn't capped by Supabase's built-in mailer.
+      await _sb.functions.invoke('send-login-code', body: {'email': email});
       setState(() => _codeSent = true);
-    } on AuthException catch (e) {
-      setState(() => _error = e.message);
+    } on FunctionException catch (e) {
+      final d = e.details;
+      setState(() => _error = (d is Map ? d['error'] as String? : null) ??
+          "Couldn't send the code. Try again.");
     } catch (_) {
       setState(() => _error = "Couldn't send the code. Check your connection and try again.");
     } finally {

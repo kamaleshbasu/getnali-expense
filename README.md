@@ -44,10 +44,10 @@ Without `config/env.json` the app runs local-only (no sign-in, no invites).
 ## Supabase setup
 
 1. Apply `supabase/migrations/*.sql`.
-2. Deploy the two functions in `supabase/functions/` (JWT verification on).
+2. Deploy the functions in `supabase/functions/`: `send-invite` and `delete-account` with JWT verification on; `send-login-code` with it **off** (`--no-verify-jwt`; it is public and throttles itself).
 3. Edge function secrets: `RESEND_API_KEY`, `RESEND_FROM` (e.g. `nali expenses <no-reply@getnali.com>`, domain verified in Resend), `APP_LINK`.
-4. Auth → Email: enable email OTP. In the **Magic Link** email template, include `{{ .Token }}` so users get a 6-digit code.
-5. Auth → Rate limits / SMTP: point Supabase Auth's SMTP at Resend so sign-in emails aren't capped by the default sender.
+4. Supabase never sends email for this app. `send-login-code` mints the 6-digit code with `auth.admin.generateLink` (no email, not rate-limited) and sends it through Resend; the app verifies it with `verifyOTP`. Leave custom SMTP unconfigured and skip the Auth email templates.
+5. All emails go through `supabase/functions/_shared/email.ts` (`renderEmail`): table layout, inline CSS, hidden preheader, theme accent bar, code block or button with paste-link fallback, plus a plain-text copy. Pick a theme by name (`primary` login, `purple` invites, `crimson` sensitive, `success` confirmations).
 
 ## Shorebird
 

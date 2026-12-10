@@ -1,5 +1,6 @@
 // Owner invites someone by email to submit receipts to their ledger.
-import { admin, caller, cors, EMAIL_RE, emailHtml, escapeHtml, json, sendEmail, withinLimit } from "../_shared/util.ts";
+import { admin, caller, cors, EMAIL_RE, escapeHtml, json, sendEmail, withinLimit } from "../_shared/util.ts";
+import { renderEmail } from "../_shared/email.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -49,13 +50,20 @@ Deno.serve(async (req) => {
     await sendEmail({
       to: invitee,
       subject: `${user.email} invited you to add receipts`,
-      html: emailHtml(
-        "You've been invited to add receipts",
-        `<p><b>${owner}</b> would like you to add receipts to their nali expenses account.</p>
-         <p>Install the app and sign in with <b>${escapeHtml(invitee)}</b>. Then tap <i>Add receipt</i> and choose ${owner}'s receipts.</p>`,
-        { label: "Get the app", url: appLink },
-      ),
-      text: `${user.email} invited you to add receipts in nali expenses. Install the app and sign in with ${invitee}: ${appLink}`,
+      ...renderEmail({
+        theme: "purple",
+        preheader: `${user.email} would like you to add receipts to their nali expenses account.`,
+        heading: "You're invited to add receipts",
+        intro: `<b>${owner}</b> would like you to add receipts to their nali expenses account.`,
+        bodyParagraphs: [
+          `Install the app and sign in with <b>${escapeHtml(invitee)}</b>. Then tap <i>Add receipt</i> and choose ${owner}'s receipts.`,
+        ],
+        meta: [
+          { label: "Invited by", value: user.email },
+          { label: "Sign in as", value: invitee, mono: true },
+        ],
+        cta: { label: "Get the app", url: appLink },
+      }),
     });
   } catch (e) {
     return json({ error: (e as Error).message, saved: true }, 502);

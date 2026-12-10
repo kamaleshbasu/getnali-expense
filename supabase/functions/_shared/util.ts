@@ -43,11 +43,7 @@ export async function withinLimit(db: SupabaseClient, userId: string, kind: stri
 
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
-  );
-}
+export { escapeHtml } from "./email.ts";
 
 export async function sendEmail(msg: {
   to: string;
@@ -68,19 +64,4 @@ export async function sendEmail(msg: {
     console.error("resend", res.status, await res.text());
     throw new Error("The email service refused the message.");
   }
-}
-
-/** samipe-styled email shell: paper ground, ink text, one green-700 action. */
-export function emailHtml(title: string, bodyHtml: string, action?: { label: string; url: string }) {
-  const button = action
-    ? `<p style="margin:28px 0"><a href="${action.url}" style="background:#2f7a68;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block">${escapeHtml(action.label)}</a></p>`
-    : "";
-  return `<!doctype html><html><body style="margin:0;background:#f5f8f6;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;color:#1b2b27">
-<div style="max-width:520px;margin:0 auto;padding:32px 24px">
-<p style="font-family:'DM Mono',Menlo,monospace;font-size:12px;letter-spacing:.08em;color:#8a9a94;margin:0 0 16px">NALI EXPENSES</p>
-<h1 style="font-family:Outfit,Helvetica,Arial,sans-serif;font-weight:300;font-size:30px;line-height:1.1;margin:0 0 16px">${escapeHtml(title)}</h1>
-<div style="font-size:16px;line-height:26px">${bodyHtml}</div>${button}
-<hr style="border:0;border-top:1px solid #dce6e1;margin:32px 0 12px">
-<p style="font-size:12.5px;color:#6b7c76;margin:0">You got this because someone used nali expenses with your address.</p>
-</div></body></html>`;
 }
