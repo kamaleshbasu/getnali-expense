@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/env.dart';
 import '../../core/theme.dart';
@@ -97,6 +98,12 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: const Text('Signed in'),
                   ),
                   ListTile(
+                    leading: const Icon(Icons.password),
+                    title: const Text('Set or change password'),
+                    subtitle: const Text('Sign in with email and password next time.'),
+                    onTap: () => _setPassword(context, ref),
+                  ),
+                  ListTile(
                     leading: const Icon(Icons.logout),
                     title: const Text('Sign out'),
                     onTap: () => ref.read(supabaseProvider)?.auth.signOut(),
@@ -113,6 +120,52 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _setPassword(BuildContext context, WidgetRef ref) async {
+    final a = TextEditingController();
+    final b = TextEditingController();
+    String? error;
+    final password = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: const Text('Set a password'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: a,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(labelText: 'New password', helperText: 'At least 8 characters.'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: b,
+              obscureText: true,
+              decoration: InputDecoration(labelText: 'Type it again', errorText: error),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                if (a.text.length < 8) return set(() => error = 'Use at least 8 characters.');
+                if (a.text != b.text) return set(() => error = "Those don't match.");
+                Navigator.pop(ctx, a.text);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (password == null) return;
+    try {
+      await ref.read(supabaseProvider)!.auth.updateUser(UserAttributes(password: password));
+      if (context.mounted) showSnack(context, 'Password saved.');
+    } on AuthException catch (e) {
+      if (context.mounted) showSnack(context, e.message);
+    }
   }
 
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
