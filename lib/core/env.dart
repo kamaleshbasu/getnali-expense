@@ -6,7 +6,7 @@ class Env {
   /// Link included in invite emails (App Store / Play Store / landing page).
   static const appLink = String.fromEnvironment(
     'APP_LINK',
-    defaultValue: 'https://getnali.com/expenses',
+    defaultValue: 'https://expenses.getnali.com',
   );
 
   static bool get hasSupabase =>

@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     return json({ error: "Couldn't save the invite." }, 500);
   }
 
-  const appLink = Deno.env.get("APP_LINK") ?? "https://getnali.com/expenses";
+  const appLink = Deno.env.get("APP_LINK") ?? "https://expenses.getnali.com";
   const owner = escapeHtml(user.email);
   try {
     await sendEmail({
