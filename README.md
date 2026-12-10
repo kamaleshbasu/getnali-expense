@@ -37,6 +37,8 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run --dart-define-from-file=config/env.json
 ```
 
+Use JDK 21 for Android builds (JDK 17 also works; release lint tasks are skipped because AGP 9 lint crashes on older JDKs).
+
 Without `config/env.json` the app runs local-only (no sign-in, no invites).
 
 ## Supabase setup

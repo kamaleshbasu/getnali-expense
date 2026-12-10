@@ -23,23 +23,28 @@ jobs:
   build-android:
     needs: test
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [17, 21]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ matrix.java }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.2
           channel: stable
           cache: true
       - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
       - name: Write build config
         run: |
           echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}"}' > config/env.json
-      - run: flutter build apk --debug --dart-define-from-file=config/env.json
+      - run: flutter build apk --release --dart-define-from-file=config/env.json
       - uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: app-release-apk-jdk${{ matrix.java }}
+          path: build/app/outputs/flutter-apk/app-release.apk
