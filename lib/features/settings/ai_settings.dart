@@ -53,9 +53,9 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<LlmProvider>(
-          segments: const [
-            ButtonSegment(value: LlmProvider.anthropic, label: Text('Claude')),
-            ButtonSegment(value: LlmProvider.openai, label: Text('OpenAI')),
+          segments: [
+            for (final p in LlmProvider.values)
+              ButtonSegment(value: p, label: Text(p.shortLabel)),
           ],
           selected: {p},
           onSelectionChanged: (v) async {
@@ -71,7 +71,7 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
           enableSuggestions: false,
           decoration: InputDecoration(
             labelText: '${p.companyName} API key',
-            hintText: _hasKey ? 'Saved. Paste a new key to replace it.' : (p == LlmProvider.anthropic ? 'sk-ant-…' : 'sk-…'),
+            hintText: _hasKey ? 'Saved. Paste a new key to replace it.' : p.keyHint,
             suffixIcon: IconButton(
               icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               onPressed: () => setState(() => _obscure = !_obscure),

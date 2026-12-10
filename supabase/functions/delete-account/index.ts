@@ -1,5 +1,6 @@
 // Deletes the caller's account and every file they own or uploaded.
 import { admin, caller, cors, json } from "../_shared/util.ts";
+import { remove as removeArchived } from "../_shared/r2.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -22,6 +23,16 @@ Deno.serve(async (req) => {
   for (let i = 0; i < list.length; i += 100) {
     const { error } = await db.storage.from("submissions").remove(list.slice(i, i + 100));
     if (error) console.error("storage remove", error);
+  }
+
+  // Cloud archive objects in R2.
+  const { data: archived } = await db.from("archived_images").select("object_key").eq("user_id", user.id);
+  for (const r of archived ?? []) {
+    try {
+      await removeArchived(r.object_key);
+    } catch (e) {
+      console.error("r2 remove", e);
+    }
   }
 
   // Cascades to profiles, ledgers, members, submissions and email_log.

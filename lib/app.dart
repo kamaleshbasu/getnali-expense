@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/env.dart';
 import 'core/theme.dart';
+import 'features/archive/archive_screen.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/export/export_screen.dart';
@@ -127,6 +128,7 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
           ),
           GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
           GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
+          GoRoute(path: '/archive', builder: (_, _) => const ArchiveScreen()),
         ],
       );
 

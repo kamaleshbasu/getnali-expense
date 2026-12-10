@@ -8,6 +8,7 @@ import '../data/receipt_repository.dart';
 import '../data/settings_store.dart';
 import '../domain/extracted_receipt.dart';
 import 'llm/anthropic_client.dart';
+import 'llm/deepseek_client.dart';
 import 'llm/llm.dart';
 import 'llm/openai_client.dart';
 
@@ -40,9 +41,11 @@ class ExtractionService {
   static const maxPdfBytes = 20 * 1024 * 1024;
 
   static ReceiptLlmClient _defaultClient(LlmProvider p, String key, String model) =>
-      p == LlmProvider.anthropic
-          ? AnthropicClient(apiKey: key, model: model)
-          : OpenAiClient(apiKey: key, model: model);
+      switch (p) {
+        LlmProvider.anthropic => AnthropicClient(apiKey: key, model: model),
+        LlmProvider.openai => OpenAiClient(apiKey: key, model: model),
+        LlmProvider.deepseek => DeepSeekClient(apiKey: key, model: model),
+      };
 
   Future<ExtractedReceipt> extractOnly(ReceiptDocument doc) async {
     final s = settings();

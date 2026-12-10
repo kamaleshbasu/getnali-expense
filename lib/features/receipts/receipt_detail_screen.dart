@@ -62,6 +62,9 @@ class ReceiptDetailScreen extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
+    try {
+      await ref.read(archiveProvider)?.deleteFromArchive([id]);
+    } catch (_) {}
     await ref.read(repoProvider).deleteReceipt(id);
     if (context.mounted) context.pop();
   }
@@ -130,7 +133,10 @@ class _Body extends ConsumerWidget {
                     style: Samipe.data(color: Samipe.muted)),
             ]),
           ),
-          if (r.imagePath != null) _Thumb(path: r.imagePath!, mime: r.mimeType),
+          if (r.imagePath != null)
+            _Thumb(path: r.imagePath!, mime: r.mimeType)
+          else if (r.archivedAt != null)
+            _ArchivedThumb(receipt: r),
         ]),
         Section(
           title: 'Details',
@@ -515,4 +521,54 @@ class _Thumb extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ArchivedThumb extends ConsumerStatefulWidget {
+  const _ArchivedThumb({required this.receipt});
+  final Receipt receipt;
+  @override
+  ConsumerState<_ArchivedThumb> createState() => _ArchivedThumbState();
+}
+
+class _ArchivedThumbState extends ConsumerState<_ArchivedThumb> {
+  bool _busy = false;
+
+  Future<void> _restore() async {
+    final svc = ref.read(archiveProvider);
+    if (svc == null) {
+      showSnack(context, 'Sign in to restore archived images.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final n = await svc.restore([widget.receipt]);
+      if (mounted && n == 0) showSnack(context, "Couldn't restore the image. Try again.");
+    } catch (e) {
+      if (mounted) showSnack(context, '$e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: _busy ? null : _restore,
+        child: Container(
+          width: 84,
+          height: 112,
+          decoration: BoxDecoration(
+            border: Border.all(color: Samipe.line),
+            borderRadius: BorderRadius.circular(Samipe.radiusMd),
+            color: Samipe.surface,
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _busy
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.cloud_download_outlined, color: Samipe.green700),
+            const SizedBox(height: 6),
+            Text('ARCHIVED', style: Samipe.label().copyWith(fontSize: 9)),
+            Text('Tap to restore', style: Samipe.data(size: 9, color: Samipe.muted)),
+          ]),
+        ),
+      );
 }

@@ -277,6 +277,28 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
+    'archivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _archiveKeyMeta = const VerificationMeta(
+    'archiveKey',
+  );
+  @override
+  late final GeneratedColumn<String> archiveKey = GeneratedColumn<String>(
+    'archive_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -327,6 +349,8 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     needsReview,
     duplicateOfId,
     notes,
+    archivedAt,
+    archiveKey,
     createdAt,
     updatedAt,
   ];
@@ -513,6 +537,18 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('archive_key')) {
+      context.handle(
+        _archiveKeyMeta,
+        archiveKey.isAcceptableOrUnknown(data['archive_key']!, _archiveKeyMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -630,6 +666,14 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archived_at'],
+      ),
+      archiveKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}archive_key'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -678,6 +722,10 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   final bool needsReview;
   final String? duplicateOfId;
   final String? notes;
+
+  /// Set when the image was uploaded to the cloud archive.
+  final DateTime? archivedAt;
+  final String? archiveKey;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Receipt({
@@ -705,6 +753,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     required this.needsReview,
     this.duplicateOfId,
     this.notes,
+    this.archivedAt,
+    this.archiveKey,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -758,6 +808,12 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || archiveKey != null) {
+      map['archive_key'] = Variable<String>(archiveKey);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -814,6 +870,12 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
+      archiveKey: archiveKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archiveKey),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -849,6 +911,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       needsReview: serializer.fromJson<bool>(json['needsReview']),
       duplicateOfId: serializer.fromJson<String?>(json['duplicateOfId']),
       notes: serializer.fromJson<String?>(json['notes']),
+      archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      archiveKey: serializer.fromJson<String?>(json['archiveKey']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -881,6 +945,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       'needsReview': serializer.toJson<bool>(needsReview),
       'duplicateOfId': serializer.toJson<String?>(duplicateOfId),
       'notes': serializer.toJson<String?>(notes),
+      'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'archiveKey': serializer.toJson<String?>(archiveKey),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -911,6 +977,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     bool? needsReview,
     Value<String?> duplicateOfId = const Value.absent(),
     Value<String?> notes = const Value.absent(),
+    Value<DateTime?> archivedAt = const Value.absent(),
+    Value<String?> archiveKey = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Receipt(
@@ -946,6 +1014,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
         ? duplicateOfId.value
         : this.duplicateOfId,
     notes: notes.present ? notes.value : this.notes,
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    archiveKey: archiveKey.present ? archiveKey.value : this.archiveKey,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -993,6 +1063,12 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           ? data.duplicateOfId.value
           : this.duplicateOfId,
       notes: data.notes.present ? data.notes.value : this.notes,
+      archivedAt: data.archivedAt.present
+          ? data.archivedAt.value
+          : this.archivedAt,
+      archiveKey: data.archiveKey.present
+          ? data.archiveKey.value
+          : this.archiveKey,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -1025,6 +1101,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           ..write('needsReview: $needsReview, ')
           ..write('duplicateOfId: $duplicateOfId, ')
           ..write('notes: $notes, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('archiveKey: $archiveKey, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1057,6 +1135,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     needsReview,
     duplicateOfId,
     notes,
+    archivedAt,
+    archiveKey,
     createdAt,
     updatedAt,
   ]);
@@ -1088,6 +1168,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           other.needsReview == this.needsReview &&
           other.duplicateOfId == this.duplicateOfId &&
           other.notes == this.notes &&
+          other.archivedAt == this.archivedAt &&
+          other.archiveKey == this.archiveKey &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -1117,6 +1199,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
   final Value<bool> needsReview;
   final Value<String?> duplicateOfId;
   final Value<String?> notes;
+  final Value<DateTime?> archivedAt;
+  final Value<String?> archiveKey;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -1145,6 +1229,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.needsReview = const Value.absent(),
     this.duplicateOfId = const Value.absent(),
     this.notes = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.archiveKey = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1174,6 +1260,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.needsReview = const Value.absent(),
     this.duplicateOfId = const Value.absent(),
     this.notes = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.archiveKey = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1205,6 +1293,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Expression<bool>? needsReview,
     Expression<String>? duplicateOfId,
     Expression<String>? notes,
+    Expression<DateTime>? archivedAt,
+    Expression<String>? archiveKey,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -1234,6 +1324,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       if (needsReview != null) 'needs_review': needsReview,
       if (duplicateOfId != null) 'duplicate_of_id': duplicateOfId,
       if (notes != null) 'notes': notes,
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (archiveKey != null) 'archive_key': archiveKey,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1265,6 +1357,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Value<bool>? needsReview,
     Value<String?>? duplicateOfId,
     Value<String?>? notes,
+    Value<DateTime?>? archivedAt,
+    Value<String?>? archiveKey,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -1294,6 +1388,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       needsReview: needsReview ?? this.needsReview,
       duplicateOfId: duplicateOfId ?? this.duplicateOfId,
       notes: notes ?? this.notes,
+      archivedAt: archivedAt ?? this.archivedAt,
+      archiveKey: archiveKey ?? this.archiveKey,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1375,6 +1471,12 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (archiveKey.present) {
+      map['archive_key'] = Variable<String>(archiveKey.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1414,6 +1516,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
           ..write('needsReview: $needsReview, ')
           ..write('duplicateOfId: $duplicateOfId, ')
           ..write('notes: $notes, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('archiveKey: $archiveKey, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -3019,6 +3123,8 @@ typedef $$ReceiptsTableCreateCompanionBuilder = ReceiptsCompanion Function({
   Value<bool> needsReview,
   Value<String?> duplicateOfId,
   Value<String?> notes,
+  Value<DateTime?> archivedAt,
+  Value<String?> archiveKey,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -3048,6 +3154,8 @@ typedef $$ReceiptsTableUpdateCompanionBuilder = ReceiptsCompanion Function({
   Value<bool> needsReview,
   Value<String?> duplicateOfId,
   Value<String?> notes,
+  Value<DateTime?> archivedAt,
+  Value<String?> archiveKey,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -3221,6 +3329,16 @@ class $$ReceiptsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get archiveKey => $composableBuilder(
+    column: $table.archiveKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3414,6 +3532,16 @@ class $$ReceiptsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get archiveKey => $composableBuilder(
+    column: $table.archiveKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3524,6 +3652,16 @@ class $$ReceiptsTableAnnotationComposer
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get archiveKey => $composableBuilder(
+    column: $table.archiveKey,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -3633,6 +3771,8 @@ class $$ReceiptsTableTableManager
                 Value<bool> needsReview = const Value.absent(),
                 Value<String?> duplicateOfId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<String?> archiveKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -3661,6 +3801,8 @@ class $$ReceiptsTableTableManager
                 needsReview: needsReview,
                 duplicateOfId: duplicateOfId,
                 notes: notes,
+                archivedAt: archivedAt,
+                archiveKey: archiveKey,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -3691,6 +3833,8 @@ class $$ReceiptsTableTableManager
                 Value<bool> needsReview = const Value.absent(),
                 Value<String?> duplicateOfId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<String?> archiveKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -3719,6 +3863,8 @@ class $$ReceiptsTableTableManager
                 needsReview: needsReview,
                 duplicateOfId: duplicateOfId,
                 notes: notes,
+                archivedAt: archivedAt,
+                archiveKey: archiveKey,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

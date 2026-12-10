@@ -10,6 +10,9 @@ enum LlmProvider {
     'gpt-6.2-sol',
     'gpt-6.2-astra',
     'gpt-6-luna',
+  ]),
+  deepseek('DeepSeek', 'deepseek-flash', [
+    'deepseek-flash',
   ]);
 
   const LlmProvider(this.label, this.defaultModel, this.suggestedModels);
@@ -17,7 +20,25 @@ enum LlmProvider {
   final String defaultModel;
   final List<String> suggestedModels;
 
-  String get companyName => this == anthropic ? 'Anthropic' : 'OpenAI';
+  String get companyName => switch (this) {
+        anthropic => 'Anthropic',
+        openai => 'OpenAI',
+        deepseek => 'DeepSeek',
+      };
+
+  String get shortLabel => switch (this) {
+        anthropic => 'Claude',
+        openai => 'OpenAI',
+        deepseek => 'DeepSeek',
+      };
+
+  String get keyHint => switch (this) {
+        anthropic => 'sk-ant-…',
+        _ => 'sk-…',
+      };
+
+  /// DeepSeek's API takes images but not PDFs.
+  bool get readsPdf => this != deepseek;
 
   static LlmProvider fromName(String? name) =>
       LlmProvider.values.firstWhere((p) => p.name == name, orElse: () => anthropic);

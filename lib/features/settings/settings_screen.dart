@@ -70,6 +70,13 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/export'),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.cloud_outlined),
+                  title: const Text('Cloud archive'),
+                  subtitle: const Text('Move old receipt images off your phone'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/archive'),
+                ),
               ]),
             ),
           ),

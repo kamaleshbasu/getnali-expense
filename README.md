@@ -1,6 +1,6 @@
 # nali expenses
 
-Flutter app (iOS + Android) that reads receipts with the user's own Claude or OpenAI key and shows spending by month, category and currency.
+Flutter app (iOS + Android) that reads receipts with the user's own Claude, OpenAI or DeepSeek key and shows spending by month, category and currency.
 
 ## What it does
 
@@ -48,6 +48,17 @@ Without `config/env.json` the app runs local-only (no sign-in, no invites).
 3. Edge function secrets: `RESEND_API_KEY`, `RESEND_FROM` (e.g. `nali expenses <no-reply@expenses.getnali.com>`, domain verified in Resend), `APP_LINK`.
 4. Supabase never sends email for this app. `send-login-code` mints the 6-digit code with `auth.admin.generateLink` (no email, not rate-limited) and sends it through Resend; the app verifies it with `verifyOTP`. `send-password-reset` does the same with `generateLink({ type: "recovery" })`; the app verifies with `OtpType.recovery` and then sets the new password. Users can also sign in with email + password (`signInWithPassword`) once they have set one. Leave custom SMTP unconfigured and skip the Auth email templates.
 5. All emails go through `supabase/functions/_shared/email.ts` (`renderEmail`): table layout, inline CSS, hidden preheader, theme accent bar, code block or button with paste-link fallback, plus a plain-text copy. Pick a theme by name (`primary` login, `purple` invites, `crimson` sensitive, `success` confirmations).
+
+## Cloud archive (paid)
+
+Receipt images for a chosen period move to Cloudflare R2 (Infrequent Access) and are removed from the phone; receipt data stays local. Restore is instant.
+
+- Edge function `archive` (JWT on) issues 15-minute presigned PUT/GET URLs for keys under `<user_id>/<yyyy-mm>/<receipt_id>.<ext>` only, after checking `archive_entitlements`. It confirms each upload with a HEAD before the app deletes the local file. `delete-account` also removes the user's archived objects.
+- Secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (an R2 API token scoped to the one bucket, Object Read & Write), `R2_BUCKET`.
+- Cloudflare: create the bucket and set its default storage class to **Infrequent Access**. No public access and no CORS needed (the app uploads directly, not a browser).
+- Until payments exist, turn the feature on per user:
+  `insert into archive_entitlements (user_id, active, plan) values ('<uuid>', true, 'beta') on conflict (user_id) do update set active = true;`
+- Restoring stays allowed after the entitlement lapses.
 
 ## Shorebird
 

@@ -6,6 +6,7 @@ import 'package:excel/excel.dart';
 import 'package:expenses/data/db.dart';
 import 'package:expenses/data/receipt_repository.dart';
 import 'package:expenses/domain/extracted_receipt.dart';
+import 'package:expenses/services/archive_service.dart';
 import 'package:expenses/services/export/xlsx_export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -114,5 +115,21 @@ void main() {
     final v = month.rows[1][3]!.value;
     final n = v is DoubleCellValue ? v.value : (v as IntCellValue).value.toDouble();
     expect(n, closeTo(25 + 20, 1e-9));
+  });
+
+  test('archive bookkeeping moves receipts between phone and cloud lists', () async {
+    final cats = await repo.categories();
+    final id = await repo.saveExtracted(
+        x: x(), baseCurrency: 'USD', origin: const ReceiptOrigin(source: 'camera'),
+        categories: cats, filePath: '/nonexistent/a.jpg', mimeType: 'image/jpeg');
+    final from = DateTime(2026, 12), to = DateTime(2027);
+    expect(await repo.withImagesBetween(from, to), hasLength(1));
+    await repo.markArchived(id, 'u/2026-12/$id.jpg');
+    expect(await repo.withImagesBetween(from, to), isEmpty);
+    final off = await repo.archivedOffPhoneBetween(from, to);
+    expect(off.single.archiveKey, 'u/2026-12/$id.jpg');
+    await repo.markRestored(id, '/tmp/b.jpg');
+    expect(await repo.archivedOffPhoneBetween(from, to), isEmpty);
+    expect((await repo.withImagesBetween(from, to)).single.imagePath, '/tmp/b.jpg');
   });
 }

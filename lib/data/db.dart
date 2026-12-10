@@ -37,6 +37,10 @@ class Receipts extends Table {
   BoolColumn get needsReview => boolean().withDefault(const Constant(false))();
   TextColumn get duplicateOfId => text().nullable()();
   TextColumn get notes => text().nullable()();
+
+  /// Set when the image was uploaded to the cloud archive.
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+  TextColumn get archiveKey => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
@@ -93,13 +97,19 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'expenses'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
           await batch((b) => b.insertAll(categories, defaultCategories));
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(receipts, receipts.archivedAt);
+            await m.addColumn(receipts, receipts.archiveKey);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

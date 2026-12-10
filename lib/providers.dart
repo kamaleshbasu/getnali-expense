@@ -6,6 +6,7 @@ import 'core/env.dart';
 import 'data/db.dart';
 import 'data/receipt_repository.dart';
 import 'data/settings_store.dart';
+import 'services/archive_service.dart';
 import 'services/collab_service.dart';
 import 'services/export/export_service.dart';
 import 'services/extraction_service.dart';
@@ -174,4 +175,21 @@ final submissionsProvider = FutureProvider<List<Submission>>((ref) async {
 final sharedWithMeProvider = FutureProvider<List<Ledger>>((ref) async {
   final c = ref.watch(collabProvider);
   return c == null ? const [] : c.sharedWithMe();
+});
+
+final archiveProvider = Provider<ArchiveService?>((ref) {
+  final sb = ref.watch(supabaseProvider);
+  final user = ref.watch(currentUserProvider);
+  return sb == null || user == null ? null : ArchiveService(sb, ref.watch(repoProvider));
+});
+
+/// Whether the paid cloud archive is active for this account.
+final archiveEntitledProvider = FutureProvider<bool>((ref) async {
+  final a = ref.watch(archiveProvider);
+  if (a == null) return false;
+  try {
+    return await a.isEntitled();
+  } catch (_) {
+    return false;
+  }
 });
