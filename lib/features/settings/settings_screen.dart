@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/env.dart';
 import '../../core/theme.dart';
 import '../../providers.dart';
 import '../../services/fx_service.dart';
@@ -71,6 +72,20 @@ class SettingsScreen extends ConsumerWidget {
               ]),
             ),
           ),
+          if (user == null && Env.hasSupabase)
+            Section(
+              title: 'Account',
+              child: Card(
+                child: ListTile(
+                  leading: const Icon(Icons.login),
+                  title: const Text('Sign in'),
+                  subtitle: const Text(
+                      'Using the app without an account. Sign in to invite people; '
+                      'your receipts on this phone are kept.'),
+                  onTap: () => ref.read(localModeProvider.notifier).set(false),
+                ),
+              ),
+            ),
           if (user != null)
             Section(
               title: 'Account',

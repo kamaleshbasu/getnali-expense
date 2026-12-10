@@ -39,8 +39,12 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
     _refreshFx();
     ref.listenManual(authStateProvider, (_, next) {
       _refresh.value++;
-      if (next.value?.session != null) _afterSignIn();
+      if (next.value?.session != null) {
+        ref.read(localModeProvider.notifier).set(false);
+        _afterSignIn();
+      }
     });
+    ref.listenManual(localModeProvider, (_, _) => _refresh.value++);
     if (ref.read(currentUserProvider) != null) _afterSignIn();
   }
 
@@ -85,7 +89,9 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
         refreshListenable: _refresh,
         redirect: (context, state) {
           final loc = state.matchedLocation;
-          final signedIn = !Env.hasSupabase || ref.read(currentUserProvider) != null;
+          final signedIn = !Env.hasSupabase ||
+              ref.read(currentUserProvider) != null ||
+              ref.read(localModeProvider);
           if (!signedIn) return loc == '/sign-in' ? null : '/sign-in';
           final onboarded = ref.read(sharedPrefsProvider).getBool('onboarded') ?? false;
           if (!onboarded) return loc == '/welcome' ? null : '/welcome';

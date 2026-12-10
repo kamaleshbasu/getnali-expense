@@ -138,6 +138,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 }),
                 child: const Text('Use a different email'),
               ),
+            if (!_codeSent) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _busy ? null : () => ref.read(localModeProvider.notifier).set(true),
+                child: const Text('Continue without an account'),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Without an account, receipts stay on this phone only and you can\'t invite '
+                'people. You can sign in later from Settings and keep everything.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Samipe.muted, fontSize: 13),
+              ),
+            ],
           ],
         ),
       ),

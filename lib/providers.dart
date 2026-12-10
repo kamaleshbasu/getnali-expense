@@ -69,6 +69,20 @@ final authStateProvider = StreamProvider<AuthState?>((ref) {
   return sb.auth.onAuthStateChange;
 });
 
+/// Using the app without an account: everything stays on this device,
+/// invites and shared receipts are off. Signing in later keeps local data.
+class LocalMode extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(sharedPrefsProvider).getBool('localMode') ?? false;
+
+  Future<void> set(bool value) async {
+    state = value;
+    await ref.read(sharedPrefsProvider).setBool('localMode', value);
+  }
+}
+
+final localModeProvider = NotifierProvider<LocalMode, bool>(LocalMode.new);
+
 final currentUserProvider = Provider<User?>((ref) {
   ref.watch(authStateProvider);
   return ref.watch(supabaseProvider)?.auth.currentUser;

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/env.dart';
 import '../../core/theme.dart';
 import '../../providers.dart';
 import '../../services/collab_service.dart';
@@ -16,9 +17,16 @@ class SharingScreen extends ConsumerWidget {
     if (ref.watch(collabProvider) == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Sharing')),
-        body: const EmptyState(
+        body: EmptyState(
           title: 'Sign in to share',
-          body: 'Inviting people to add receipts needs an account.',
+          body: 'Inviting people to add receipts needs an account. '
+              'Your receipts on this phone stay as they are.',
+          action: Env.hasSupabase
+              ? FilledButton(
+                  onPressed: () => ref.read(localModeProvider.notifier).set(false),
+                  child: const Text('Sign in'),
+                )
+              : null,
         ),
       );
     }
