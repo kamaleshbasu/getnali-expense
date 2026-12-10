@@ -235,5 +235,22 @@
   "imagesNotOnPhone": "この端末にない画像 {count}枚",
   "restoreToPhone": "端末に復元",
   "starting": "開始しています…",
-  "nOfM": "{n} / {m}"
+  "nOfM": "{n} / {m}",
+  "formatLabel": "形式",
+  "includeImages": "レシート画像を含める（ZIP）",
+  "includeImagesSub": "各画像にはファイル内の参照番号（例: R-1A2B3C4D）が名前として付きます。",
+  "accountMapping": "勘定科目の対応",
+  "accountMappingSub": "カテゴリを {tool} の勘定科目に対応させます。",
+  "formatNoteBank": "{currency} 建ての銀行明細 CSV です。インポート後に {tool} で各行を分類してください。",
+  "formatNoteXero": "Xero 用の請求書 CSV（Bills to pay > Import）。レシートごとに1件、元の通貨のまま出力します。",
+  "formatNoteZoho": "Zoho Books 用の経費 CSV（経費 > インポート）。項目の対応付けの画面で列を確認してください。",
+  "formatNoteHolded": "Holded 用の仕訳帳 Excel（インポート > Libro diario）、{currency} 建て。レシートごとに2行です。",
+  "formatNoteAlegra": "Alegra 用の仕入 CSV です。Alegra は経費インポートのテンプレートを公開していないため、インポート前に列を確認してください。",
+  "skippedNoRate": "為替レートがない {count} 件のレシートを除外しました。",
+  "missingImages": "{count} 枚の画像はこの端末にないため、ZIP に含めていません。",
+  "accountHint": "勘定科目のコードまたは名前",
+  "accountHintHolded": "番号と名前（例: 62900000 Otros servicios）",
+  "paymentAccount": "支払元の勘定科目",
+  "taxType": "税区分",
+  "dateFormatLabel": "日付の形式"
 }

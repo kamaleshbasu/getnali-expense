@@ -790,4 +790,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String nOfM(int n, int m) {
     return '$n/$m';
   }
+
+  @override
+  String get formatLabel => '格式';
+
+  @override
+  String get includeImages => '包含收据图片（ZIP）';
+
+  @override
+  String get includeImagesSub => '每张图片以文件中的参考号命名，例如 R-1A2B3C4D。';
+
+  @override
+  String get accountMapping => '科目映射';
+
+  @override
+  String accountMappingSub(String tool) {
+    return '将分类对应到 $tool 中的科目。';
+  }
+
+  @override
+  String formatNoteBank(String currency, String tool) {
+    return '以 $currency 计价的银行流水 CSV。导入后在 $tool 中为每一行分类。';
+  }
+
+  @override
+  String get formatNoteXero =>
+      '用于 Xero 的账单 CSV（Bills to pay > Import）。每张收据一张账单，保留原币种。';
+
+  @override
+  String get formatNoteZoho => '用于 Zoho Books 的费用 CSV（费用 > 导入）。请在字段映射步骤核对各列。';
+
+  @override
+  String formatNoteHolded(String currency) {
+    return '用于 Holded 的日记账 Excel（导入 > Libro diario），以 $currency 计价。每张收据两行。';
+  }
+
+  @override
+  String get formatNoteAlegra =>
+      '用于 Alegra 的采购 CSV。Alegra 没有公开的费用导入模板，导入前请核对各列。';
+
+  @override
+  String skippedNoRate(int count) {
+    return '$count 张收据缺少汇率，已排除。';
+  }
+
+  @override
+  String missingImages(int count) {
+    return '$count 张图片不在本机，未包含在 ZIP 中。';
+  }
+
+  @override
+  String get accountHint => '科目代码或名称';
+
+  @override
+  String get accountHintHolded => '编号加名称，例如 62900000 Otros servicios';
+
+  @override
+  String get paymentAccount => '付款账户';
+
+  @override
+  String get taxType => '税种';
+
+  @override
+  String get dateFormatLabel => '日期格式';
 }

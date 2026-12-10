@@ -840,4 +840,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String nOfM(int n, int m) {
     return '$n de $m';
   }
+
+  @override
+  String get formatLabel => 'Formato';
+
+  @override
+  String get includeImages => 'Incluir imágenes de los recibos (ZIP)';
+
+  @override
+  String get includeImagesSub =>
+      'Cada imagen lleva el nombre de su referencia en el archivo, por ejemplo R-1A2B3C4D.';
+
+  @override
+  String get accountMapping => 'Asignación de cuentas';
+
+  @override
+  String accountMappingSub(String tool) {
+    return 'Asocia las categorías con las cuentas de $tool.';
+  }
+
+  @override
+  String formatNoteBank(String currency, String tool) {
+    return 'Un CSV de extracto bancario en $currency. Clasifica cada línea en $tool después de importar.';
+  }
+
+  @override
+  String get formatNoteXero =>
+      'Un CSV de facturas para Xero (Bills to pay > Import). Una factura por recibo, en su moneda.';
+
+  @override
+  String get formatNoteZoho =>
+      'Un CSV de gastos para Zoho Books (Gastos > Importar). Revisa las columnas en el paso de asignación.';
+
+  @override
+  String formatNoteHolded(String currency) {
+    return 'Un libro diario en Excel para Holded (Importar > Libro diario), en $currency. Dos líneas por recibo.';
+  }
+
+  @override
+  String get formatNoteAlegra =>
+      'Un CSV de compras para Alegra. Alegra no publica una plantilla para importar gastos, así que revisa las columnas antes de importar.';
+
+  @override
+  String skippedNoRate(int count) {
+    return '$count recibos no tenían tipo de cambio y se dejaron fuera.';
+  }
+
+  @override
+  String missingImages(int count) {
+    return '$count imágenes no están en este teléfono y no se incluyeron en el ZIP.';
+  }
+
+  @override
+  String get accountHint => 'Código o nombre de la cuenta';
+
+  @override
+  String get accountHintHolded =>
+      'Número y nombre, p. ej. 62900000 Otros servicios';
+
+  @override
+  String get paymentAccount => 'Cuenta de pago';
+
+  @override
+  String get taxType => 'Tipo de impuesto';
+
+  @override
+  String get dateFormatLabel => 'Formato de fecha';
 }

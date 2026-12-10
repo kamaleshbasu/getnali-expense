@@ -491,5 +491,60 @@
         "type": "int"
       }
     }
-  }
+  },
+  "formatLabel": "Format",
+  "includeImages": "Include receipt images (ZIP)",
+  "includeImagesSub": "Each image is named after its reference in the file, like R-1A2B3C4D.",
+  "accountMapping": "Account mapping",
+  "accountMappingSub": "Match categories to accounts in {tool}.",
+  "@accountMappingSub": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "formatNoteBank": "A bank statement CSV in {currency}. Categorise each line in {tool} after importing.",
+  "@formatNoteBank": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "formatNoteXero": "A bills CSV for Xero (Bills to pay > Import). One bill per receipt, in its own currency.",
+  "formatNoteZoho": "An expenses CSV for Zoho Books (Expenses > Import). Check the columns on the Map Fields step.",
+  "formatNoteHolded": "A journal workbook for Holded (Import > Libro diario), in {currency}. Two lines per receipt.",
+  "@formatNoteHolded": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "formatNoteAlegra": "A purchases CSV for Alegra. Alegra has no published template for importing expenses, so check the columns before you import.",
+  "skippedNoRate": "{count} receipts had no exchange rate and were left out.",
+  "@skippedNoRate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missingImages": "{count} images aren't on this phone and were left out of the ZIP.",
+  "@missingImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountHint": "Account code or name",
+  "accountHintHolded": "Number then name, e.g. 62900000 Otros servicios",
+  "paymentAccount": "Paid from account",
+  "taxType": "Tax type",
+  "dateFormatLabel": "Date format"
 }

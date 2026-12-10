@@ -1514,6 +1514,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} of {m}'**
   String nOfM(int n, int m);
+
+  /// No description provided for @formatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get formatLabel;
+
+  /// No description provided for @includeImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Include receipt images (ZIP)'**
+  String get includeImages;
+
+  /// No description provided for @includeImagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each image is named after its reference in the file, like R-1A2B3C4D.'**
+  String get includeImagesSub;
+
+  /// No description provided for @accountMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Account mapping'**
+  String get accountMapping;
+
+  /// No description provided for @accountMappingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Match categories to accounts in {tool}.'**
+  String accountMappingSub(String tool);
+
+  /// No description provided for @formatNoteBank.
+  ///
+  /// In en, this message translates to:
+  /// **'A bank statement CSV in {currency}. Categorise each line in {tool} after importing.'**
+  String formatNoteBank(String currency, String tool);
+
+  /// No description provided for @formatNoteXero.
+  ///
+  /// In en, this message translates to:
+  /// **'A bills CSV for Xero (Bills to pay > Import). One bill per receipt, in its own currency.'**
+  String get formatNoteXero;
+
+  /// No description provided for @formatNoteZoho.
+  ///
+  /// In en, this message translates to:
+  /// **'An expenses CSV for Zoho Books (Expenses > Import). Check the columns on the Map Fields step.'**
+  String get formatNoteZoho;
+
+  /// No description provided for @formatNoteHolded.
+  ///
+  /// In en, this message translates to:
+  /// **'A journal workbook for Holded (Import > Libro diario), in {currency}. Two lines per receipt.'**
+  String formatNoteHolded(String currency);
+
+  /// No description provided for @formatNoteAlegra.
+  ///
+  /// In en, this message translates to:
+  /// **'A purchases CSV for Alegra. Alegra has no published template for importing expenses, so check the columns before you import.'**
+  String get formatNoteAlegra;
+
+  /// No description provided for @skippedNoRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} receipts had no exchange rate and were left out.'**
+  String skippedNoRate(int count);
+
+  /// No description provided for @missingImages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} images aren\'t on this phone and were left out of the ZIP.'**
+  String missingImages(int count);
+
+  /// No description provided for @accountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Account code or name'**
+  String get accountHint;
+
+  /// No description provided for @accountHintHolded.
+  ///
+  /// In en, this message translates to:
+  /// **'Number then name, e.g. 62900000 Otros servicios'**
+  String get accountHintHolded;
+
+  /// No description provided for @paymentAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from account'**
+  String get paymentAccount;
+
+  /// No description provided for @taxType.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax type'**
+  String get taxType;
+
+  /// No description provided for @dateFormatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date format'**
+  String get dateFormatLabel;
 }
 
 class _AppLocalizationsDelegate

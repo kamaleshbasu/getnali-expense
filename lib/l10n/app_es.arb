@@ -235,5 +235,22 @@
   "imagesNotOnPhone": "{count} imágenes fuera de este teléfono",
   "restoreToPhone": "Restaurar en el teléfono",
   "starting": "Empezando…",
-  "nOfM": "{n} de {m}"
+  "nOfM": "{n} de {m}",
+  "formatLabel": "Formato",
+  "includeImages": "Incluir imágenes de los recibos (ZIP)",
+  "includeImagesSub": "Cada imagen lleva el nombre de su referencia en el archivo, por ejemplo R-1A2B3C4D.",
+  "accountMapping": "Asignación de cuentas",
+  "accountMappingSub": "Asocia las categorías con las cuentas de {tool}.",
+  "formatNoteBank": "Un CSV de extracto bancario en {currency}. Clasifica cada línea en {tool} después de importar.",
+  "formatNoteXero": "Un CSV de facturas para Xero (Bills to pay > Import). Una factura por recibo, en su moneda.",
+  "formatNoteZoho": "Un CSV de gastos para Zoho Books (Gastos > Importar). Revisa las columnas en el paso de asignación.",
+  "formatNoteHolded": "Un libro diario en Excel para Holded (Importar > Libro diario), en {currency}. Dos líneas por recibo.",
+  "formatNoteAlegra": "Un CSV de compras para Alegra. Alegra no publica una plantilla para importar gastos, así que revisa las columnas antes de importar.",
+  "skippedNoRate": "{count} recibos no tenían tipo de cambio y se dejaron fuera.",
+  "missingImages": "{count} imágenes no están en este teléfono y no se incluyeron en el ZIP.",
+  "accountHint": "Código o nombre de la cuenta",
+  "accountHintHolded": "Número y nombre, p. ej. 62900000 Otros servicios",
+  "paymentAccount": "Cuenta de pago",
+  "taxType": "Tipo de impuesto",
+  "dateFormatLabel": "Formato de fecha"
 }

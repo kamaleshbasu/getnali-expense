@@ -235,5 +235,22 @@
   "imagesNotOnPhone": "{count} 张图片不在本机",
   "restoreToPhone": "恢复到手机",
   "starting": "正在开始…",
-  "nOfM": "{n}/{m}"
+  "nOfM": "{n}/{m}",
+  "formatLabel": "格式",
+  "includeImages": "包含收据图片（ZIP）",
+  "includeImagesSub": "每张图片以文件中的参考号命名，例如 R-1A2B3C4D。",
+  "accountMapping": "科目映射",
+  "accountMappingSub": "将分类对应到 {tool} 中的科目。",
+  "formatNoteBank": "以 {currency} 计价的银行流水 CSV。导入后在 {tool} 中为每一行分类。",
+  "formatNoteXero": "用于 Xero 的账单 CSV（Bills to pay > Import）。每张收据一张账单，保留原币种。",
+  "formatNoteZoho": "用于 Zoho Books 的费用 CSV（费用 > 导入）。请在字段映射步骤核对各列。",
+  "formatNoteHolded": "用于 Holded 的日记账 Excel（导入 > Libro diario），以 {currency} 计价。每张收据两行。",
+  "formatNoteAlegra": "用于 Alegra 的采购 CSV。Alegra 没有公开的费用导入模板，导入前请核对各列。",
+  "skippedNoRate": "{count} 张收据缺少汇率，已排除。",
+  "missingImages": "{count} 张图片不在本机，未包含在 ZIP 中。",
+  "accountHint": "科目代码或名称",
+  "accountHintHolded": "编号加名称，例如 62900000 Otros servicios",
+  "paymentAccount": "付款账户",
+  "taxType": "税种",
+  "dateFormatLabel": "日期格式"
 }

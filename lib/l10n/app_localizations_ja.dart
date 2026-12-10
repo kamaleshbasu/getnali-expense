@@ -799,4 +799,68 @@ class AppLocalizationsJa extends AppLocalizations {
   String nOfM(int n, int m) {
     return '$n / $m';
   }
+
+  @override
+  String get formatLabel => '形式';
+
+  @override
+  String get includeImages => 'レシート画像を含める（ZIP）';
+
+  @override
+  String get includeImagesSub => '各画像にはファイル内の参照番号（例: R-1A2B3C4D）が名前として付きます。';
+
+  @override
+  String get accountMapping => '勘定科目の対応';
+
+  @override
+  String accountMappingSub(String tool) {
+    return 'カテゴリを $tool の勘定科目に対応させます。';
+  }
+
+  @override
+  String formatNoteBank(String currency, String tool) {
+    return '$currency 建ての銀行明細 CSV です。インポート後に $tool で各行を分類してください。';
+  }
+
+  @override
+  String get formatNoteXero =>
+      'Xero 用の請求書 CSV（Bills to pay > Import）。レシートごとに1件、元の通貨のまま出力します。';
+
+  @override
+  String get formatNoteZoho =>
+      'Zoho Books 用の経費 CSV（経費 > インポート）。項目の対応付けの画面で列を確認してください。';
+
+  @override
+  String formatNoteHolded(String currency) {
+    return 'Holded 用の仕訳帳 Excel（インポート > Libro diario）、$currency 建て。レシートごとに2行です。';
+  }
+
+  @override
+  String get formatNoteAlegra =>
+      'Alegra 用の仕入 CSV です。Alegra は経費インポートのテンプレートを公開していないため、インポート前に列を確認してください。';
+
+  @override
+  String skippedNoRate(int count) {
+    return '為替レートがない $count 件のレシートを除外しました。';
+  }
+
+  @override
+  String missingImages(int count) {
+    return '$count 枚の画像はこの端末にないため、ZIP に含めていません。';
+  }
+
+  @override
+  String get accountHint => '勘定科目のコードまたは名前';
+
+  @override
+  String get accountHintHolded => '番号と名前（例: 62900000 Otros servicios）';
+
+  @override
+  String get paymentAccount => '支払元の勘定科目';
+
+  @override
+  String get taxType => '税区分';
+
+  @override
+  String get dateFormatLabel => '日付の形式';
 }

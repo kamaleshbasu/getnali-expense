@@ -12,6 +12,7 @@ import 'core/theme.dart';
 import 'features/archive/archive_screen.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/export/account_mapping_screen.dart';
 import 'features/export/export_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -21,6 +22,7 @@ import 'features/review/sharing_screen.dart';
 import 'features/settings/categories_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'providers.dart';
+import 'services/export/accounting_export.dart';
 import 'services/fx_service.dart';
 import 'services/sync_service.dart';
 
@@ -129,6 +131,10 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
         builder: (_, s) => ReceiptDetailScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
+          GoRoute(
+            path: '/export/mapping/:format',
+            builder: (_, s) => AccountMappingScreen(format: ExportFormat.values.byName(s.pathParameters['format']!)),
+          ),
       GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/archive', builder: (_, _) => const ArchiveScreen()),
     ],

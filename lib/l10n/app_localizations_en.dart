@@ -832,4 +832,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String nOfM(int n, int m) {
     return '$n of $m';
   }
+
+  @override
+  String get formatLabel => 'Format';
+
+  @override
+  String get includeImages => 'Include receipt images (ZIP)';
+
+  @override
+  String get includeImagesSub =>
+      'Each image is named after its reference in the file, like R-1A2B3C4D.';
+
+  @override
+  String get accountMapping => 'Account mapping';
+
+  @override
+  String accountMappingSub(String tool) {
+    return 'Match categories to accounts in $tool.';
+  }
+
+  @override
+  String formatNoteBank(String currency, String tool) {
+    return 'A bank statement CSV in $currency. Categorise each line in $tool after importing.';
+  }
+
+  @override
+  String get formatNoteXero =>
+      'A bills CSV for Xero (Bills to pay > Import). One bill per receipt, in its own currency.';
+
+  @override
+  String get formatNoteZoho =>
+      'An expenses CSV for Zoho Books (Expenses > Import). Check the columns on the Map Fields step.';
+
+  @override
+  String formatNoteHolded(String currency) {
+    return 'A journal workbook for Holded (Import > Libro diario), in $currency. Two lines per receipt.';
+  }
+
+  @override
+  String get formatNoteAlegra =>
+      'A purchases CSV for Alegra. Alegra has no published template for importing expenses, so check the columns before you import.';
+
+  @override
+  String skippedNoRate(int count) {
+    return '$count receipts had no exchange rate and were left out.';
+  }
+
+  @override
+  String missingImages(int count) {
+    return '$count images aren\'t on this phone and were left out of the ZIP.';
+  }
+
+  @override
+  String get accountHint => 'Account code or name';
+
+  @override
+  String get accountHintHolded =>
+      'Number then name, e.g. 62900000 Otros servicios';
+
+  @override
+  String get paymentAccount => 'Paid from account';
+
+  @override
+  String get taxType => 'Tax type';
+
+  @override
+  String get dateFormatLabel => 'Date format';
 }

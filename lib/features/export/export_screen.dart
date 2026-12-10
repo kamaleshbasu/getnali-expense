@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:expenses/l10n/l10n.dart';
 
 import '../../core/theme.dart';
 import '../../providers.dart';
+import '../../services/export/accounting_export.dart';
 import '../../widgets/common.dart';
 
 enum _Range { thisMonth, lastMonth, thisYear, lastYear, custom }
@@ -19,6 +21,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   _Range _range = _Range.thisMonth;
   DateTimeRange? _custom;
   bool _busy = false;
+  ExportFormat _format = ExportFormat.excel;
+  bool _images = false;
+
+  AccountMapping get _mapping =>
+      AccountMapping.fromJson(_format, ref.read(sharedPrefsProvider).getString('acctmap.${_format.name}'));
 
   /// [from, to) as local dates.
   (DateTime, DateTime) get _dates {
@@ -49,8 +56,21 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   Future<void> _share() => _run(() async {
     final (from, to) = _dates;
     final svc = ref.read(exportProvider);
-    final file = await svc.build(from, to, ref.read(settingsProvider).baseCurrency);
-    await svc.share(file);
+    final l10n = context.l10n;
+    final bundle = await svc.build(
+      from: from,
+      to: to,
+      baseCurrency: ref.read(settingsProvider).baseCurrency,
+      format: _format,
+      mapping: _format.isAccounting ? _mapping : null,
+      includeImages: _images,
+    );
+    await svc.share(bundle);
+    final notes = [
+      if (bundle.skipped > 0) l10n.skippedNoRate(bundle.skipped),
+      if (bundle.missingImages > 0) l10n.missingImages(bundle.missingImages),
+    ];
+    if (notes.isNotEmpty && mounted) showSnack(context, notes.join(' '));
   });
 
   @override
@@ -99,10 +119,39 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             style: Samipe.data(color: Samipe.muted),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'An Excel file with sheets for receipts, items, monthly totals per currency, '
-            'and categories.',
-            style: TextStyle(color: Samipe.muted, fontSize: 13),
+          Section(
+            title: context.l10n.formatLabel,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<ExportFormat>(
+                  initialValue: _format,
+                  decoration: InputDecoration(labelText: context.l10n.formatLabel),
+                  items: [
+                    for (final f in ExportFormat.values) DropdownMenuItem(value: f, child: Text(f.label)),
+                  ],
+                  onChanged: (f) => setState(() => _format = f ?? _format),
+                ),
+                const SizedBox(height: 8),
+                Text(_formatNote(context), style: const TextStyle(color: Samipe.muted, fontSize: 13)),
+                if (_format.isAccounting)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.account_tree_outlined),
+                    title: Text(context.l10n.accountMapping),
+                    subtitle: Text(context.l10n.accountMappingSub(_format.label)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/export/mapping/${_format.name}'),
+                  ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _images,
+                  onChanged: (v) => setState(() => _images = v),
+                  title: Text(context.l10n.includeImages),
+                  subtitle: Text(context.l10n.includeImagesSub),
+                ),
+              ],
+            ),
           ),
           Section(
             title: context.l10n.send,
@@ -123,5 +172,18 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         ],
       ),
     );
+  }
+
+  String _formatNote(BuildContext context) {
+    final l = context.l10n;
+    final base = ref.read(settingsProvider).baseCurrency;
+    return switch (_format) {
+      ExportFormat.excel => l.exportIntro,
+      ExportFormat.xero => l.formatNoteXero,
+      ExportFormat.quickbooks || ExportFormat.sage => l.formatNoteBank(base, _format.label),
+      ExportFormat.zoho => l.formatNoteZoho,
+      ExportFormat.holded => l.formatNoteHolded(base),
+      ExportFormat.alegra => l.formatNoteAlegra,
+    };
   }
 }
