@@ -29,35 +29,29 @@ Always upload the file as `nali-expenses.apk` so the `/releases/latest/download/
 2. Upload `nali-expenses.apk`.
 3. Set `NEXT_PUBLIC_APK_URL=https://dl.getnali.com/nali-expenses.apk` in the host's build env.
 
-## 2. Host the site
+## 2. Host on Vercel
 
-**Cloudflare Pages**
+1. vercel.com → Add New → Project → import `kamaleshbasu/getnali-expense`.
+2. Root Directory: `web`. Framework: Next.js (Vercel reads `output: "export"` and serves `out/`).
+3. Env var `NEXT_PUBLIC_APK_URL` only if not using the GitHub Release default.
+4. Deploy. Every push to `main` that touches `web/` redeploys.
+5. Settings → Domains → add `expenses.getnali.com`. Vercel shows the CNAME target to use.
 
-1. Workers & Pages → Create → Pages → Connect to Git → `kamaleshbasu/getnali-expense`.
-2. Production branch `main`, root directory `web`, framework preset Next.js (Static HTML Export).
-3. Build command `npm run build`, output directory `out`.
-4. Env var `NODE_VERSION=22` (plus `NEXT_PUBLIC_APK_URL` if not using the default).
-5. Deploy, then Custom domains → Add `expenses.getnali.com`.
+## 3. DNS for expenses.getnali.com (zone on Cloudflare)
 
-**Vercel**
+In Cloudflare → getnali.com → DNS → Add record:
 
-1. Add New → Project → import `kamaleshbasu/getnali-expense`.
-2. Root directory `web`. Framework Next.js; Vercel reads `output: "export"` and serves `out/`.
-3. Deploy, then Settings → Domains → add `expenses.getnali.com`.
+| Type | Name | Target | Proxy status |
+|---|---|---|---|
+| CNAME | `expenses` | `cname.vercel-dns.com` (or the exact value Vercel shows) | DNS only (grey cloud) |
 
-## 3. DNS for expenses.getnali.com
+Keep it grey-clouded so Vercel can issue the SSL certificate. It goes live in a few minutes;
+check with `dig +short expenses.getnali.com`, and Vercel's Domains page turns green.
 
-| Host | Record | Name | Target | Proxy |
-|---|---|---|---|---|
-| Cloudflare Pages, zone on Cloudflare | CNAME | `expenses` | `<project>.pages.dev` | Proxied (created for you when you add the custom domain) |
-| Vercel, zone on Cloudflare | CNAME | `expenses` | `cname.vercel-dns.com` (or the value Vercel shows) | DNS only (grey cloud) |
-| Either, zone elsewhere | CNAME | `expenses` | as above | n/a |
-
-SSL is issued automatically once the CNAME resolves (usually minutes). Check with
-`dig +short expenses.getnali.com`.
-
-Note: Resend already sends from `no-reply@expenses.getnali.com`. Its MX/TXT records sit on
-`send.expenses` / `resend._domainkey.expenses` and do not clash with the `expenses` CNAME.
+Resend already sends from `no-reply@expenses.getnali.com`. Its records sit on
+`send.expenses` and `resend._domainkey.expenses`, so they don't clash with this CNAME.
+If any other record already exists on exactly `expenses` (A, AAAA, TXT), remove or move it first,
+since a CNAME can't share a name.
 
 ## 4. Invite emails
 
