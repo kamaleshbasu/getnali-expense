@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:expenses/l10n/l10n.dart';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -86,9 +88,7 @@ Future<void> _extractAndOpen(
     builder: (_) => const _ReadingDialog(),
   );
   try {
-    final id = await ref
-        .read(extractionProvider)
-        .process(bytes, mime, origin: ReceiptOrigin(source: source));
+    final id = await ref.read(extractionProvider).process(bytes, mime, origin: ReceiptOrigin(source: source));
     nav.pop();
     if (context.mounted) context.push('/receipt/$id');
   } on MissingApiKeyException catch (e) {
@@ -99,7 +99,7 @@ Future<void> _extractAndOpen(
     }
   } catch (e) {
     nav.pop();
-    if (context.mounted) showSnack(context, "Couldn't read that receipt. $e");
+    if (context.mounted) showSnack(context, context.l10n.errReadReceipt('$e'));
   }
 }
 
@@ -115,27 +115,23 @@ Future<void> _submitToLedger(
   try {
     final doc = await ExtractionService.prepare(bytes, mime);
     await collab.submit(ledger.id, doc.bytes, doc.mimeType);
-    if (context.mounted) showSnack(context, 'Sent to ${ledger.ownerEmail}.');
+    if (context.mounted) showSnack(context, context.l10n.sentTo(ledger.ownerEmail));
   } catch (e) {
-    if (context.mounted) showSnack(context, "Couldn't send it. $e");
+    if (context.mounted) showSnack(context, context.l10n.errSend('$e'));
   }
 }
 
 Future<bool?> _askConsent(BuildContext context, LlmProvider p) => showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Send this receipt to ${p.companyName}?'),
-        content: Text(
-          'To read the items, tax and total, the image or PDF is sent to '
-          '${p.companyName} using your API key. It is used only to extract this receipt. '
-          'You can switch providers or turn this off in Settings.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Not now')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Allow')),
-        ],
-      ),
-    );
+  context: context,
+  builder: (ctx) => AlertDialog(
+    title: Text(context.l10n.consentDialogTitle(p.companyName)),
+    content: Text(context.l10n.consentDialogBody(p.companyName)),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.notNow)),
+      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.allow)),
+    ],
+  ),
+);
 
 class _CaptureSheet extends StatefulWidget {
   const _CaptureSheet({required this.shared});
@@ -156,16 +152,16 @@ class _CaptureSheetState extends State<_CaptureSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Add a receipt', style: Samipe.display(24)),
+            Text(context.l10n.addAReceipt, style: Samipe.display(24)),
             if (widget.shared.isNotEmpty) ...[
               const SizedBox(height: 12),
               DropdownButtonFormField<Ledger?>(
                 initialValue: _target,
-                decoration: const InputDecoration(labelText: 'Add to'),
+                decoration: InputDecoration(labelText: context.l10n.addTo),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('My receipts')),
+                  DropdownMenuItem(value: null, child: Text(context.l10n.myReceipts)),
                   for (final l in widget.shared)
-                    DropdownMenuItem(value: l, child: Text('${l.ownerEmail}\'s receipts')),
+                    DropdownMenuItem(value: l, child: Text(context.l10n.ownersReceipts(l.ownerEmail))),
                 ],
                 onChanged: (v) => setState(() => _target = v),
               ),
@@ -173,17 +169,17 @@ class _CaptureSheetState extends State<_CaptureSheet> {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
+              title: Text(context.l10n.takePhoto),
               onTap: () => Navigator.pop(context, (_Source.camera, _target)),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose a photo or screenshot'),
+              title: Text(context.l10n.choosePhoto),
               onTap: () => Navigator.pop(context, (_Source.library, _target)),
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: const Text('Import a PDF or file'),
+              title: Text(context.l10n.importFile),
               onTap: () => Navigator.pop(context, (_Source.file, _target)),
             ),
           ],
@@ -196,14 +192,16 @@ class _CaptureSheetState extends State<_CaptureSheet> {
 class _ReadingDialog extends StatelessWidget {
   const _ReadingDialog();
   @override
-  Widget build(BuildContext context) => const PopScope(
-        canPop: false,
-        child: AlertDialog(
-          content: Row(children: [
-            SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
-            SizedBox(width: 16),
-            Expanded(child: Text('Reading the receipt…')),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    child: AlertDialog(
+      content: Row(
+        children: [
+          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+          SizedBox(width: 16),
+          Expanded(child: Text(context.l10n.readingReceipt)),
+        ],
+      ),
+    ),
+  );
 }

@@ -23,8 +23,7 @@ final dbProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final settingsStoreProvider =
-    Provider<SettingsStore>((ref) => SettingsStore(ref.watch(sharedPrefsProvider)));
+final settingsStoreProvider = Provider<SettingsStore>((ref) => SettingsStore(ref.watch(sharedPrefsProvider)));
 
 class SettingsNotifier extends Notifier<AppSettings> {
   @override
@@ -37,15 +36,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setProvider(LlmProvider p) => update((s) => s.copyWith(provider: p));
   Future<void> setBaseCurrency(String c) => update((s) => s.copyWith(baseCurrency: c));
-  Future<void> setModel(LlmProvider p, String m) =>
-      update((s) => s.copyWith(models: {...s.models, p: m}));
-  Future<void> setConsent(LlmProvider p, bool v) => update((s) => s.copyWith(
-        aiConsent: v ? {...s.aiConsent, p} : ({...s.aiConsent}..remove(p)),
-      ));
+  Future<void> setModel(LlmProvider p, String m) => update((s) => s.copyWith(models: {...s.models, p: m}));
+  Future<void> setConsent(LlmProvider p, bool v) =>
+      update((s) => s.copyWith(aiConsent: v ? {...s.aiConsent, p} : ({...s.aiConsent}..remove(p))));
 }
 
-final settingsProvider =
-    NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
 
 final repoProvider = Provider<ReceiptRepository>((ref) => ReceiptRepository(ref.watch(dbProvider)));
 
@@ -61,8 +57,9 @@ class FxVersion extends Notifier<int> {
 
 final fxVersionProvider = NotifierProvider<FxVersion, int>(FxVersion.new);
 
-final supabaseProvider =
-    Provider<SupabaseClient?>((ref) => Env.hasSupabase ? Supabase.instance.client : null);
+final supabaseProvider = Provider<SupabaseClient?>(
+  (ref) => Env.hasSupabase ? Supabase.instance.client : null,
+);
 
 final authStateProvider = StreamProvider<AuthState?>((ref) {
   final sb = ref.watch(supabaseProvider);
@@ -84,6 +81,22 @@ class LocalMode extends Notifier<bool> {
 
 final localModeProvider = NotifierProvider<LocalMode, bool>(LocalMode.new);
 
+/// UI language override. Null follows the phone's language.
+class AppLocale extends Notifier<String?> {
+  static const supported = ['en', 'es', 'zh', 'ja'];
+
+  @override
+  String? build() => ref.watch(sharedPrefsProvider).getString('locale');
+
+  Future<void> set(String? code) async {
+    final prefs = ref.read(sharedPrefsProvider);
+    code == null ? await prefs.remove('locale') : await prefs.setString('locale', code);
+    state = code;
+  }
+}
+
+final localeProvider = NotifierProvider<AppLocale, String?>(AppLocale.new);
+
 final currentUserProvider = Provider<User?>((ref) {
   ref.watch(authStateProvider);
   return ref.watch(supabaseProvider)?.auth.currentUser;
@@ -95,11 +108,13 @@ final collabProvider = Provider<CollabService?>((ref) {
   return sb == null || user == null ? null : CollabService(sb);
 });
 
-final extractionProvider = Provider<ExtractionService>((ref) => ExtractionService(
-      repo: ref.watch(repoProvider),
-      settingsStore: ref.watch(settingsStoreProvider),
-      settings: () => ref.read(settingsProvider),
-    ));
+final extractionProvider = Provider<ExtractionService>(
+  (ref) => ExtractionService(
+    repo: ref.watch(repoProvider),
+    settingsStore: ref.watch(settingsStoreProvider),
+    settings: () => ref.read(settingsProvider),
+  ),
+);
 
 final syncProvider = Provider<SyncService?>((ref) {
   final collab = ref.watch(collabProvider);
@@ -111,13 +126,11 @@ final syncProvider = Provider<SyncService?>((ref) {
   );
 });
 
-final exportProvider = Provider<ExportService>((ref) => ExportService(
-      repo: ref.watch(repoProvider),
-      fx: ref.watch(fxProvider),
-    ));
+final exportProvider = Provider<ExportService>(
+  (ref) => ExportService(repo: ref.watch(repoProvider), fx: ref.watch(fxProvider)),
+);
 
-final categoriesProvider =
-    StreamProvider<List<Category>>((ref) => ref.watch(repoProvider).watchCategories());
+final categoriesProvider = StreamProvider<List<Category>>((ref) => ref.watch(repoProvider).watchCategories());
 
 final categoryMapProvider = Provider<Map<String, Category>>((ref) {
   final cats = ref.watch(categoriesProvider).value ?? const [];
@@ -151,7 +164,8 @@ final trendReceiptsProvider = StreamProvider<List<Receipt>>((ref) {
 });
 
 final allReceiptsProvider = StreamProvider<List<Receipt>>(
-    (ref) => ref.watch(repoProvider).watchReceipts(includeRejected: true));
+  (ref) => ref.watch(repoProvider).watchReceipts(includeRejected: true),
+);
 
 final myLedgerProvider = FutureProvider((ref) async {
   final c = ref.watch(collabProvider);

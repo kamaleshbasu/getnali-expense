@@ -1,0 +1,495 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "accept": "Accept",
+  "reject": "Reject",
+  "accepted": "Accepted",
+  "rejected": "Rejected",
+  "possibleDuplicate": "Possible duplicate",
+  "email": "Email",
+  "signIn": "Sign in",
+  "couldntLoad": "Couldn't load",
+  "unknownMerchant": "Unknown merchant",
+  "other": "Other",
+  "period": "Period",
+  "thisMonth": "This month",
+  "lastMonth": "Last month",
+  "thisYear": "This year",
+  "lastYear": "Last year",
+  "custom": "Custom",
+  "newPassword": "New password",
+  "atLeast8": "At least 8 characters.",
+  "dateRange": "{from} – {to}",
+  "@dateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "navDashboard": "Dashboard",
+  "navReceipts": "Receipts",
+  "navSharing": "Sharing",
+  "navSettings": "Settings",
+  "addReceipt": "Add receipt",
+  "brandTagline1": "Every receipt, ",
+  "brandTagline2": "counted.",
+  "signInTitle": "Sign in",
+  "signInCodeTitle": "Sign in or create an account",
+  "resetTitle": "Reset your password",
+  "signInPasswordIntro": "Use the email and password for your account.",
+  "signInCodeIntro": "We'll email you a 6-digit code. New here? This creates your account. You can add a password later in Settings.",
+  "resetIntro": "We'll email you a code. Enter it with your new password.",
+  "password": "Password",
+  "codeFromEmail": "Code from your email",
+  "continueLabel": "Continue",
+  "emailMeCode": "Email me a code",
+  "setNewPassword": "Set new password",
+  "emailMeResetCode": "Email me a reset code",
+  "forgotPassword": "Forgot password?",
+  "useEmailedCode": "New here, or no password? Get an emailed code",
+  "sendNewCode": "Send a new code",
+  "usePasswordInstead": "Sign in with a password instead",
+  "continueWithoutAccount": "Continue without an account",
+  "withoutAccountNote": "Without an account, receipts stay on this phone only and you can't invite people. You can sign in later from Settings and keep everything.",
+  "errSendCode": "Couldn't send the code. Try again.",
+  "errGeneric": "Something went wrong. Check your connection and try again.",
+  "errBadLogin": "That email and password don't match. Try again, or use Forgot password.",
+  "errBadCode": "That code is wrong or has expired. Ask for a new one.",
+  "errInvalidEmail": "Enter a valid email address.",
+  "errEnterPassword": "Enter your password.",
+  "codeSentTo": "We sent a code to {email}.",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "errEnterCode": "Enter the code from your email.",
+  "errPasswordLength": "Choose a password of at least 8 characters.",
+  "setUp": "Set up",
+  "byoKeyTitle": "Bring your own AI key",
+  "byoKeyIntro": "Receipts are read by Claude, OpenAI or DeepSeek using your own API key, so you only pay for what you scan. You can change this later in Settings.",
+  "baseCurrencyNote": "Totals are shown in this currency. Receipts in other currencies keep their own subtotals and are converted with hourly exchange rates.",
+  "startScanning": "Start scanning",
+  "apiKeyLabel": "{provider} API key",
+  "@apiKeyLabel": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "keySavedHint": "Saved. Paste a new key to replace it.",
+  "keySavedDevice": "Key saved on this device only.",
+  "keyStaysDevice": "Your key stays on this device, in the secure keychain.",
+  "saveKey": "Save key",
+  "removeKey": "Remove key",
+  "model": "Model",
+  "consentTitle": "Send receipt images to {provider} to read them",
+  "@consentTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "consentBody": "Each photo or PDF you add is sent to {provider} with your key, only to extract its items and totals. Nothing is sent until you allow this.",
+  "@consentBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "deepseekNoPdf": "DeepSeek can't read PDFs. Use photos, or switch to Claude or OpenAI for PDFs.",
+  "baseCurrency": "Base currency",
+  "language": "Language",
+  "systemLanguage": "System default",
+  "errReadReceipt": "Couldn't read that receipt. {error}",
+  "@errReadReceipt": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sentTo": "Sent to {email}.",
+  "@sentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "errSend": "Couldn't send it. {error}",
+  "@errSend": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "consentDialogTitle": "Send this receipt to {provider}?",
+  "@consentDialogTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "consentDialogBody": "To read the items, tax and total, the image or PDF is sent to {provider} using your API key. It is used only to extract this receipt. You can switch providers or turn this off in Settings.",
+  "@consentDialogBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "notNow": "Not now",
+  "allow": "Allow",
+  "addAReceipt": "Add a receipt",
+  "addTo": "Add to",
+  "myReceipts": "My receipts",
+  "ownersReceipts": "{email}'s receipts",
+  "@ownersReceipts": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "takePhoto": "Take a photo",
+  "choosePhoto": "Choose a photo or screenshot",
+  "importFile": "Import a PDF or file",
+  "readingReceipt": "Reading the receipt…",
+  "export": "Export",
+  "spent": "Spent",
+  "receiptCount": "{count, plural, =1{1 receipt} other{{count} receipts}}",
+  "@receiptCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taxPaid": "Tax paid",
+  "pctOfSpend": "{pct}% of spend",
+  "@pctOfSpend": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "noRate": "No rate",
+  "noRateBody": "No exchange rate yet for {currencies}. Those receipts are left out of the {base} total.",
+  "@noRateBody": {
+    "placeholders": {
+      "currencies": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "noReceiptsMonth": "No receipts this month",
+  "noReceiptsMonthBody": "Tap Add receipt to scan one. Items, tax and the total are read for you.",
+  "byCategory": "By category",
+  "last6Months": "Last 6 months · {base}",
+  "@last6Months": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "topMerchants": "Top merchants",
+  "ratesNotLoadedPull": "Exchange rates not loaded yet. Pull down to refresh.",
+  "ratesAttributionUpdated": "Rates by Exchange Rate API (exchangerate-api.com). Updated {time}.",
+  "@ratesAttributionUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "byCurrency": "By currency",
+  "currencyRowSub": "{receipts} · tax {tax}",
+  "@currencyRowSub": {
+    "placeholders": {
+      "receipts": {
+        "type": "String"
+      },
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "totalIn": "Total in {currency}",
+  "@totalIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMerchants": "Search merchants",
+  "needsCheck": "Needs a check",
+  "nothingHere": "Nothing here yet",
+  "nothingHereBody": "Scanned receipts show up here, newest first.",
+  "check": "Check",
+  "receipt": "Receipt",
+  "receiptNotFound": "Receipt not found",
+  "maybeDeleted": "It may have been deleted.",
+  "deleteReceiptTitle": "Delete this receipt?",
+  "deleteReceiptBody": "The receipt and its image are removed from this phone.",
+  "keep": "Keep",
+  "duplicateBody": "Another receipt has the same merchant, date and total.",
+  "viewOther": "View the other one",
+  "notDuplicate": "Not a duplicate",
+  "checkDetails": "Check these details",
+  "looksRight": "Looks right",
+  "details": "Details",
+  "merchant": "Merchant",
+  "date": "Date",
+  "category": "Category",
+  "currency": "Currency",
+  "currencyPrompt": "Currency (ISO code, e.g. USD)",
+  "payment": "Payment",
+  "paymentMethod": "Payment method",
+  "addedBy": "Added by",
+  "itemsCount": "Items · {count}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "add": "Add",
+  "noItems": "No items were read.",
+  "totals": "Totals",
+  "subtotal": "Subtotal",
+  "taxTotal": "Tax total",
+  "tip": "Tip",
+  "discount": "Discount",
+  "total": "Total",
+  "readBy": "Read by {model}",
+  "@readBy": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "addItem": "Add item",
+  "editItem": "Edit item",
+  "item": "Item",
+  "qty": "Qty",
+  "amountIn": "Amount ({currency})",
+  "@amountIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "addedByBodyAccepted": "Added by {email}. It counts towards your totals.",
+  "@addedByBodyAccepted": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "addedByBodyRejected": "Added by {email}. It is left out of your totals.",
+  "@addedByBodyRejected": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signInToRestore": "Sign in to restore archived images.",
+  "errRestoreImage": "Couldn't restore the image. Try again.",
+  "archivedLabel": "ARCHIVED",
+  "tapToRestore": "Tap to restore",
+  "signInToShare": "Sign in to share",
+  "signInToShareBody": "Inviting people to add receipts needs an account. Your receipts on this phone stay as they are.",
+  "tabReview": "Review",
+  "tabPeople": "People",
+  "tabSharedWithMe": "Shared with me",
+  "readNew": "{count, plural, =1{Read 1 new receipt.} other{Read {count} new receipts.}}",
+  "@readNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSharedYet": "No shared receipts yet",
+  "noSharedYetBody": "When people you invite add receipts, they appear here. Accepted ones are read with your API key and added to your totals.",
+  "pullToFetch": "Pull down to fetch new receipts.",
+  "waitingToRead": "Waiting to read",
+  "inviteSomeone": "Invite someone",
+  "inviteBody": "They'll get an email with a link to the app. Once they sign in with this address, they can add receipts to your account.",
+  "sendInvite": "Send invite",
+  "inviteSent": "Invite sent to {email}.",
+  "@inviteSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "errInvite": "Couldn't send the invite. {error}",
+  "@errInvite": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleIntro": "Choose whether each person's receipts are accepted automatically. You can still change any single receipt later.",
+  "peopleCount": "People · {count}",
+  "@peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joined": "Joined",
+  "invited": "Invited",
+  "removeAccess": "Remove access",
+  "autoAccept": "Accept their receipts automatically",
+  "autoAcceptOn": "New receipts count towards your totals.",
+  "autoAcceptOff": "New receipts are rejected until you accept them.",
+  "noInvites": "No invites yet",
+  "noInvitesBody": "When someone invites you to add receipts, their account shows up here. Use Add receipt and pick it under \"Add to\".",
+  "canAddFor": "You can add receipts for",
+  "sentByYou": "Sent by you",
+  "exportIntro": "An Excel file with sheets for receipts, items, monthly totals per currency, and categories.",
+  "send": "Send",
+  "exportAndShare": "Export and share",
+  "exportShareNote": "Opens the share sheet. Pick any mail app (Gmail, Proton, Zoho, Mail), Google Drive, Files, or a chat app.",
+  "receiptReading": "Receipt reading",
+  "money": "Money",
+  "ratesNotLoaded": "Exchange rates not loaded yet.",
+  "ratesUpdatedAt": "Exchange rates updated {time}. Checked every hour.",
+  "@ratesUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesUpdated": "Exchange rates updated.",
+  "errRates": "Couldn't reach the rates service.",
+  "refresh": "Refresh",
+  "data": "Data",
+  "categories": "Categories",
+  "exportToExcel": "Export to Excel",
+  "cloudArchive": "Cloud archive",
+  "cloudArchiveSub": "Move old receipt images off your phone",
+  "account": "Account",
+  "localModeNote": "Using the app without an account. Sign in to invite people; your receipts on this phone are kept.",
+  "signedIn": "Signed in",
+  "setChangePassword": "Set or change password",
+  "setChangePasswordSub": "Sign in with email and password next time.",
+  "signOut": "Sign out",
+  "deleteAccount": "Delete account",
+  "deleteAccountSub": "Removes your account, shared data and everything on this phone.",
+  "setPassword": "Set a password",
+  "typeAgain": "Type it again",
+  "errMin8": "Use at least 8 characters.",
+  "errMismatch": "Those don't match.",
+  "passwordSaved": "Password saved.",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "This deletes your account, your invites, receipts shared with you, archived images, and every receipt on this phone. It cannot be undone. Export first if you want a copy.",
+  "deleteEverything": "Delete everything",
+  "newCategory": "New category",
+  "editCategory": "Edit category",
+  "name": "Name",
+  "archiveConfirmTitle": "{count, plural, =1{Archive 1 image?} other{Archive {count} images?}}",
+  "@archiveConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveConfirmBody": "Each image is uploaded to your private cloud archive, then removed from this phone once it is safely stored. Receipt details and totals stay on the phone. You can restore images any time.",
+  "archive": "Archive",
+  "archivedNofM": "Archived {n} of {m} images.",
+  "@archivedNofM": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "restoredN": "Restored {n} images to this phone.",
+  "@restoredN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveHeadline": "Free up space on your phone",
+  "archiveIntro": "Move receipt images for a period to private cloud storage. Totals and items stay on the phone; images come back when you need them.",
+  "signInForArchive": "Sign in to use the archive",
+  "active": "Active",
+  "paidFeature": "Paid feature",
+  "archiveActive": "Your archive is active.",
+  "archiveInactive": "Archiving isn't active on this account yet. You can still restore anything you archived before.",
+  "last3Months": "Last 3 months",
+  "olderThanYear": "Older than a year",
+  "onThisPhone": "On this phone",
+  "imagesSize": "{count} images · {size}",
+  "@imagesSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveAndRemove": "Archive and remove from phone",
+  "inTheArchive": "In the archive",
+  "imagesNotOnPhone": "{count} images not on this phone",
+  "@imagesNotOnPhone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreToPhone": "Restore to phone",
+  "starting": "Starting…",
+  "nOfM": "{n} of {m}",
+  "@nOfM": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  }
+}

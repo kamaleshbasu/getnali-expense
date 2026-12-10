@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:expenses/l10n/l10n.dart';
 
 import '../../core/env.dart';
 import '../../core/theme.dart';
@@ -16,15 +17,14 @@ class SharingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(collabProvider) == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Sharing')),
+        appBar: AppBar(title: Text(context.l10n.navSharing)),
         body: EmptyState(
-          title: 'Sign in to share',
-          body: 'Inviting people to add receipts needs an account. '
-              'Your receipts on this phone stay as they are.',
+          title: context.l10n.signInToShare,
+          body: context.l10n.signInToShareBody,
           action: Env.hasSupabase
               ? FilledButton(
                   onPressed: () => ref.read(localModeProvider.notifier).set(false),
-                  child: const Text('Sign in'),
+                  child: Text(context.l10n.signInTitle),
                 )
               : null,
         ),
@@ -34,11 +34,15 @@ class SharingScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Sharing'),
-          bottom: const TabBar(
+          title: Text(context.l10n.navSharing),
+          bottom: TabBar(
             labelColor: Samipe.green700,
             indicatorColor: Samipe.green700,
-            tabs: [Tab(text: 'Review'), Tab(text: 'People'), Tab(text: 'Shared with me')],
+            tabs: [
+              Tab(text: context.l10n.tabReview),
+              Tab(text: context.l10n.tabPeople),
+              Tab(text: context.l10n.tabSharedWithMe),
+            ],
           ),
         ),
         body: const TabBarView(children: [_ReviewTab(), _PeopleTab(), _SharedWithMeTab()]),
@@ -67,7 +71,7 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
     if (r.lastError != null) {
       showSnack(context, r.lastError!);
     } else if (r.imported > 0) {
-      showSnack(context, 'Read ${r.imported} new receipt${r.imported == 1 ? '' : 's'}.');
+      showSnack(context, context.l10n.readNew(r.imported));
     }
   }
 
@@ -82,15 +86,13 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
       onRefresh: _sync,
       child: subs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ListView(children: [EmptyState(title: "Couldn't load", body: '$e')]),
+        error: (e, _) => ListView(
+          children: [EmptyState(title: context.l10n.couldntLoad, body: '$e')],
+        ),
         data: (list) => list.isEmpty
-            ? ListView(children: const [
-                EmptyState(
-                  title: 'No shared receipts yet',
-                  body: 'When people you invite add receipts, they appear here. '
-                      'Accepted ones are read with your API key and added to your totals.',
-                ),
-              ])
+            ? ListView(
+                children: [EmptyState(title: context.l10n.noSharedYet, body: context.l10n.noSharedYetBody)],
+              )
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 32),
                 itemCount: list.length + 1,
@@ -98,10 +100,13 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
                 itemBuilder: (_, i) {
                   if (i == 0) {
                     return ListTile(
-                      title: const Text('Pull down to fetch new receipts.'),
+                      title: Text(context.l10n.pullToFetch),
                       trailing: _syncing
                           ? const SizedBox(
-                              width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : IconButton(icon: const Icon(Icons.sync), onPressed: _sync),
                     );
                   }
@@ -111,17 +116,25 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
                   return ListTile(
                     onTap: r == null ? null : () => context.push('/receipt/${r.id}'),
                     title: Text(r?.merchant.isNotEmpty == true ? r!.merchant : s.uploaderEmail),
-                    subtitle: Wrap(spacing: 6, runSpacing: 4, children: [
-                      Text(DateFormat.MMMd().add_jm().format(s.createdAt.toLocal()),
-                          style: Samipe.data(size: 11, color: Samipe.subtle)),
-                      if (r != null) Text('· ${s.uploaderEmail}', style: const TextStyle(fontSize: 12)),
-                      StatusPill(accepted ? 'Accepted' : 'Rejected',
-                          tone: accepted ? PillTone.approved : PillTone.conflict),
-                      if (accepted && r == null)
-                        const StatusPill('Waiting to read', tone: PillTone.clarification),
-                      if (r?.duplicateOfId != null)
-                        const StatusPill('Possible duplicate', tone: PillTone.awaiting),
-                    ]),
+                    subtitle: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          DateFormat.MMMd().add_jm().format(s.createdAt.toLocal()),
+                          style: Samipe.data(size: 11, color: Samipe.subtle),
+                        ),
+                        if (r != null) Text('· ${s.uploaderEmail}', style: const TextStyle(fontSize: 12)),
+                        StatusPill(
+                          accepted ? context.l10n.accepted : context.l10n.rejected,
+                          tone: accepted ? PillTone.approved : PillTone.conflict,
+                        ),
+                        if (accepted && r == null)
+                          StatusPill(context.l10n.waitingToRead, tone: PillTone.clarification),
+                        if (r?.duplicateOfId != null)
+                          StatusPill(context.l10n.possibleDuplicate, tone: PillTone.awaiting),
+                      ],
+                    ),
                     trailing: TextButton(
                       onPressed: () async {
                         try {
@@ -131,7 +144,7 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
                           if (context.mounted) showSnack(context, '$e');
                         }
                       },
-                      child: Text(accepted ? 'Reject' : 'Accept'),
+                      child: Text(accepted ? context.l10n.reject : context.l10n.accept),
                     ),
                   );
                 },
@@ -154,21 +167,26 @@ class _PeopleTab extends ConsumerWidget {
       final email = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Invite someone'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text("They'll get an email with a link to the app. Once they sign in "
-                'with this address, they can add receipts to your account.'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: c,
-              autofocus: true,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-          ]),
+          title: Text(context.l10n.inviteSomeone),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(context.l10n.inviteBody),
+              const SizedBox(height: 12),
+              TextField(
+                controller: c,
+                autofocus: true,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(labelText: context.l10n.email),
+              ),
+            ],
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Send invite')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, c.text.trim()),
+              child: Text(context.l10n.sendInvite),
+            ),
           ],
         ),
       );
@@ -176,36 +194,30 @@ class _PeopleTab extends ConsumerWidget {
       try {
         await collab.invite(email);
         ref.invalidate(membersProvider);
-        if (context.mounted) showSnack(context, 'Invite sent to $email.');
+        if (context.mounted) showSnack(context, context.l10n.inviteSent(email));
       } catch (e) {
-        if (context.mounted) showSnack(context, "Couldn't send the invite. $e");
+        if (context.mounted) showSnack(context, context.l10n.errInvite('$e'));
       }
     }
 
     return members.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => EmptyState(title: "Couldn't load", body: '$e'),
+      error: (e, _) => EmptyState(title: context.l10n.couldntLoad, body: '$e'),
       data: (list) => ListView(
         padding: const EdgeInsets.all(16),
         children: [
           FilledButton.icon(
             onPressed: invite,
             icon: const Icon(Icons.person_add_alt),
-            label: const Text('Invite someone'),
+            label: Text(context.l10n.inviteSomeone),
           ),
           const SizedBox(height: 8),
-          const Text(
-            "Choose whether each person's receipts are accepted automatically. "
-            'You can still change any single receipt later.',
-            style: TextStyle(color: Samipe.muted, fontSize: 13),
-          ),
+          Text(context.l10n.peopleIntro, style: const TextStyle(color: Samipe.muted, fontSize: 13)),
           if (list.isNotEmpty)
             Section(
-              title: 'People · ${list.length}',
+              title: context.l10n.peopleCount(list.length),
               child: Card(
-                child: Column(children: [
-                  for (final m in list) _MemberTile(m: m),
-                ]),
+                child: Column(children: [for (final m in list) _MemberTile(m: m)]),
               ),
             ),
         ],
@@ -222,40 +234,44 @@ class _MemberTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final collab = ref.read(collabProvider)!;
     final autoAccept = m.defaultAction == 'accept';
-    return Column(children: [
-      ListTile(
-        title: Text(m.email),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Row(children: [
-            StatusPill(m.status == 'active' ? 'Joined' : 'Invited',
-                tone: m.status == 'active' ? PillTone.approved : PillTone.clarification),
-          ]),
+    return Column(
+      children: [
+        ListTile(
+          title: Text(m.email),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                StatusPill(
+                  m.status == 'active' ? context.l10n.joined : context.l10n.invited,
+                  tone: m.status == 'active' ? PillTone.approved : PillTone.clarification,
+                ),
+              ],
+            ),
+          ),
+          trailing: PopupMenuButton<String>(
+            onSelected: (v) async {
+              if (v == 'revoke') {
+                await collab.revoke(m.id);
+                ref.invalidate(membersProvider);
+              }
+            },
+            itemBuilder: (_) => [PopupMenuItem(value: 'revoke', child: Text(context.l10n.removeAccess))],
+          ),
         ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (v) async {
-            if (v == 'revoke') {
-              await collab.revoke(m.id);
-              ref.invalidate(membersProvider);
-            }
+        SwitchListTile(
+          dense: true,
+          title: Text(context.l10n.autoAccept),
+          subtitle: Text(autoAccept ? context.l10n.autoAcceptOn : context.l10n.autoAcceptOff),
+          value: autoAccept,
+          onChanged: (v) async {
+            await collab.setDefaultAction(m.id, v ? 'accept' : 'reject');
+            ref.invalidate(membersProvider);
           },
-          itemBuilder: (_) => const [PopupMenuItem(value: 'revoke', child: Text('Remove access'))],
         ),
-      ),
-      SwitchListTile(
-        dense: true,
-        title: const Text('Accept their receipts automatically'),
-        subtitle: Text(autoAccept
-            ? 'New receipts count towards your totals.'
-            : 'New receipts are rejected until you accept them.'),
-        value: autoAccept,
-        onChanged: (v) async {
-          await collab.setDefaultAction(m.id, v ? 'accept' : 'reject');
-          ref.invalidate(membersProvider);
-        },
-      ),
-      const Divider(),
-    ]);
+        const Divider(),
+      ],
+    );
   }
 }
 
@@ -276,21 +292,16 @@ class _SharedWithMeTab extends ConsumerWidget {
         children: [
           ledgers.maybeWhen(
             data: (l) => l.isEmpty
-                ? const EmptyState(
-                    title: 'No invites yet',
-                    body: 'When someone invites you to add receipts, '
-                        'their account shows up here. Use Add receipt and pick it under "Add to".',
-                  )
+                ? EmptyState(title: context.l10n.noInvites, body: context.l10n.noInvitesBody)
                 : Section(
-                    title: 'You can add receipts for',
+                    title: context.l10n.canAddFor,
                     child: Card(
-                      child: Column(children: [
-                        for (final x in l)
-                          ListTile(
-                            leading: const Icon(Icons.person_outline),
-                            title: Text(x.ownerEmail),
-                          ),
-                      ]),
+                      child: Column(
+                        children: [
+                          for (final x in l)
+                            ListTile(leading: const Icon(Icons.person_outline), title: Text(x.ownerEmail)),
+                        ],
+                      ),
                     ),
                   ),
             orElse: () => const LinearProgressIndicator(),
@@ -299,17 +310,21 @@ class _SharedWithMeTab extends ConsumerWidget {
             data: (subs) => subs.isEmpty
                 ? const SizedBox.shrink()
                 : Section(
-                    title: 'Sent by you',
+                    title: context.l10n.sentByYou,
                     child: Card(
-                      child: Column(children: [
-                        for (final s in subs.take(30))
-                          ListTile(
-                            dense: true,
-                            title: Text(DateFormat.yMMMd().add_jm().format(s.createdAt.toLocal())),
-                            trailing: StatusPill(s.status == 'accepted' ? 'Accepted' : 'Rejected',
-                                tone: s.status == 'accepted' ? PillTone.approved : PillTone.conflict),
-                          ),
-                      ]),
+                      child: Column(
+                        children: [
+                          for (final s in subs.take(30))
+                            ListTile(
+                              dense: true,
+                              title: Text(DateFormat.yMMMd().add_jm().format(s.createdAt.toLocal())),
+                              trailing: StatusPill(
+                                s.status == 'accepted' ? context.l10n.accepted : context.l10n.rejected,
+                                tone: s.status == 'accepted' ? PillTone.approved : PillTone.conflict,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
             orElse: () => const SizedBox.shrink(),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:expenses/l10n/l10n.dart';
 
 import '../../core/money.dart';
 import '../../core/theme.dart';
@@ -53,16 +54,17 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<LlmProvider>(
-          segments: [
-            for (final p in LlmProvider.values)
-              ButtonSegment(value: p, label: Text(p.shortLabel)),
-          ],
+          segments: [for (final p in LlmProvider.values) ButtonSegment(value: p, label: Text(p.shortLabel))],
           selected: {p},
           onSelectionChanged: (v) async {
             await notifier.setProvider(v.first);
             await _loadKey();
           },
         ),
+        if (!p.readsPdf) ...[
+          const SizedBox(height: 8),
+          Text(context.l10n.deepseekNoPdf, style: const TextStyle(color: Samipe.muted, fontSize: 13)),
+        ],
         const SizedBox(height: 16),
         TextField(
           controller: _key,
@@ -70,8 +72,8 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: '${p.companyName} API key',
-            hintText: _hasKey ? 'Saved. Paste a new key to replace it.' : p.keyHint,
+            labelText: context.l10n.apiKeyLabel(p.companyName),
+            hintText: _hasKey ? context.l10n.keySavedHint : p.keyHint,
             suffixIcon: IconButton(
               icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               onPressed: () => setState(() => _obscure = !_obscure),
@@ -80,20 +82,23 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
           onSubmitted: (_) => _saveKey(),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          Icon(_hasKey ? Icons.check_circle_outline : Icons.info_outline,
-              size: 18, color: _hasKey ? Samipe.green700 : Samipe.coral700),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              _hasKey
-                  ? 'Key saved on this device only.'
-                  : 'Your key stays on this device, in the secure keychain.',
-              style: const TextStyle(color: Samipe.muted, fontSize: 13),
+        Row(
+          children: [
+            Icon(
+              _hasKey ? Icons.check_circle_outline : Icons.info_outline,
+              size: 18,
+              color: _hasKey ? Samipe.green700 : Samipe.coral700,
             ),
-          ),
-          TextButton(onPressed: _saveKey, child: const Text('Save key')),
-        ]),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                _hasKey ? context.l10n.keySavedDevice : context.l10n.keyStaysDevice,
+                style: const TextStyle(color: Samipe.muted, fontSize: 13),
+              ),
+            ),
+            TextButton(onPressed: _saveKey, child: Text(context.l10n.saveKey)),
+          ],
+        ),
         if (_hasKey)
           Align(
             alignment: Alignment.centerLeft,
@@ -102,13 +107,13 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
                 await ref.read(settingsStoreProvider).setApiKey(p, null);
                 await _loadKey();
               },
-              child: const Text('Remove key'),
+              child: Text(context.l10n.removeKey),
             ),
           ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: model,
-          decoration: const InputDecoration(labelText: 'Model'),
+          decoration: InputDecoration(labelText: context.l10n.model),
           items: [for (final m in models) DropdownMenuItem(value: m, child: Text(m))],
           onChanged: (m) => m == null ? null : notifier.setModel(p, m),
         ),
@@ -118,10 +123,9 @@ class _AiSettingsFormState extends ConsumerState<AiSettingsForm> {
           controlAffinity: ListTileControlAffinity.leading,
           value: s.aiConsent.contains(p),
           onChanged: (v) => notifier.setConsent(p, v ?? false),
-          title: Text('Send receipt images to ${p.companyName} to read them'),
+          title: Text(context.l10n.consentTitle(p.companyName)),
           subtitle: Text(
-            'Each photo or PDF you add is sent to ${p.companyName} with your key, '
-            'only to extract its items and totals. Nothing is sent until you allow this.',
+            context.l10n.consentBody(p.companyName),
             style: const TextStyle(color: Samipe.muted, fontSize: 13),
           ),
         ),
@@ -138,7 +142,7 @@ class CurrencyField extends ConsumerWidget {
     final list = {...commonCurrencies, s.baseCurrency}.toList();
     return DropdownButtonFormField<String>(
       initialValue: s.baseCurrency,
-      decoration: const InputDecoration(labelText: 'Base currency'),
+      decoration: InputDecoration(labelText: context.l10n.baseCurrency),
       items: [for (final c in list) DropdownMenuItem(value: c, child: Text(c))],
       onChanged: (c) => c == null ? null : ref.read(settingsProvider.notifier).setBaseCurrency(c),
     );

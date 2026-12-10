@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:expenses/l10n/l10n.dart';
 
 import '../../core/money.dart';
 import '../../core/theme.dart';
 import '../../data/db.dart';
 import '../../domain/summary.dart';
 import '../../providers.dart';
-import '../../services/fx_service.dart';
 import '../../widgets/common.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -29,10 +29,10 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: Text(context.l10n.navDashboard),
         actions: [
           IconButton(
-            tooltip: 'Export',
+            tooltip: context.l10n.export,
             icon: const Icon(Icons.ios_share),
             onPressed: () => context.push('/export'),
           ),
@@ -52,75 +52,82 @@ class DashboardScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
-                Row(children: [
-                  IconButton(
-                    onPressed: ref.read(selectedMonthProvider.notifier).previous,
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  Expanded(
-                    child: Text(
-                      DateFormat.yMMMM().format(month),
-                      textAlign: TextAlign.center,
-                      style: Samipe.display(26),
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: ref.read(selectedMonthProvider.notifier).previous,
+                      icon: const Icon(Icons.chevron_left),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: isCurrent ? null : ref.read(selectedMonthProvider.notifier).next,
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ]),
+                    Expanded(
+                      child: Text(
+                        DateFormat.yMMMM().format(month),
+                        textAlign: TextAlign.center,
+                        style: Samipe.display(26),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: isCurrent ? null : ref.read(selectedMonthProvider.notifier).next,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: StatTile(
-                      label: 'Spent',
-                      value: formatMoney(s.baseTotal, base),
-                      caption: '${s.receiptCount} receipts',
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatTile(
+                        label: context.l10n.spent,
+                        value: formatMoney(s.baseTotal, base),
+                        caption: context.l10n.receiptCount(s.receiptCount),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StatTile(
-                      label: 'Tax paid',
-                      value: formatMoney(s.baseTax, base),
-                      caption: s.baseTotal > 0
-                          ? '${(s.baseTax / s.baseTotal * 100).toStringAsFixed(1)}% of spend'
-                          : null,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatTile(
+                        label: context.l10n.taxPaid,
+                        value: formatMoney(s.baseTax, base),
+                        caption: s.baseTotal > 0
+                            ? context.l10n.pctOfSpend((s.baseTax / s.baseTotal * 100).toStringAsFixed(1))
+                            : null,
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
                 if (s.unconverted.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Row(children: [
-                      const StatusPill('No rate', tone: PillTone.clarification),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'No exchange rate yet for ${s.unconverted.join(', ')}. '
-                          'Those receipts are left out of the $base total.',
-                          style: const TextStyle(color: Samipe.muted, fontSize: 13),
+                    child: Row(
+                      children: [
+                        StatusPill(context.l10n.noRate, tone: PillTone.clarification),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.l10n.noRateBody(s.unconverted.join(', '), base),
+                            style: const TextStyle(color: Samipe.muted, fontSize: 13),
+                          ),
                         ),
-                      ),
-                    ]),
+                      ],
+                    ),
                   ),
                 if (s.receiptCount == 0)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 24),
                     child: EmptyState(
-                      title: 'No receipts this month',
-                      body: 'Tap Add receipt to scan one. Items, tax and the total are read for you.',
+                      title: context.l10n.noReceiptsMonth,
+                      body: context.l10n.noReceiptsMonthBody,
                     ),
                   ),
                 if (s.isMultiCurrency) _CurrencySubtotals(s: s),
                 if (s.baseByCategory.isNotEmpty)
-                  Section(title: 'By category', child: _CategoryBreakdown(s: s, cats: cats)),
+                  Section(
+                    title: context.l10n.byCategory,
+                    child: _CategoryBreakdown(s: s, cats: cats),
+                  ),
                 trendAsync.maybeWhen(
                   data: (all) => Section(
-                    title: 'Last 6 months · $base',
+                    title: context.l10n.last6Months(base),
                     child: _TrendChart(
-                      data: monthlyTrend(all,
-                          end: month, months: 6, baseCurrency: base, perUsd: fx.rates),
+                      data: monthlyTrend(all, end: month, months: 6, baseCurrency: base, perUsd: fx.rates),
                       currency: base,
                       selected: month,
                     ),
@@ -128,13 +135,17 @@ class DashboardScreen extends ConsumerWidget {
                   orElse: () => const SizedBox.shrink(),
                 ),
                 if (s.baseByMerchant.isNotEmpty)
-                  Section(title: 'Top merchants', child: _TopMerchants(s: s)),
+                  Section(
+                    title: context.l10n.topMerchants,
+                    child: _TopMerchants(s: s),
+                  ),
                 const SizedBox(height: 24),
                 Text(
                   fx.lastUpdated == null
-                      ? 'Exchange rates not loaded yet. Pull down to refresh.'
-                      : '${FxService.attribution}. Updated '
-                          '${DateFormat.MMMd().add_jm().format(fx.lastUpdated!)}.',
+                      ? context.l10n.ratesNotLoadedPull
+                      : context.l10n.ratesAttributionUpdated(
+                          DateFormat.MMMd().add_jm().format(fx.lastUpdated!),
+                        ),
                   style: Samipe.data(size: 11, color: Samipe.subtle),
                 ),
               ],
@@ -154,24 +165,36 @@ class _CurrencySubtotals extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = s.byCurrency.values.toList()..sort((a, b) => b.count.compareTo(a.count));
     return Section(
-      title: 'By currency',
+      title: context.l10n.byCurrency,
       child: Card(
-        child: Column(children: [
-          for (final c in rows)
+        child: Column(
+          children: [
+            for (final c in rows)
+              ListTile(
+                dense: true,
+                title: Text(c.currency, style: Samipe.data(weight: FontWeight.w500)),
+                subtitle: Text(
+                  context.l10n.currencyRowSub(
+                    context.l10n.receiptCount(c.count),
+                    formatMoney(c.tax, c.currency),
+                  ),
+                ),
+                trailing: Text(formatMoney(c.total, c.currency), style: Samipe.data(size: 15)),
+              ),
+            const Divider(),
             ListTile(
               dense: true,
-              title: Text(c.currency, style: Samipe.data(weight: FontWeight.w500)),
-              subtitle: Text('${c.count} receipts · tax ${formatMoney(c.tax, c.currency)}'),
-              trailing: Text(formatMoney(c.total, c.currency), style: Samipe.data(size: 15)),
+              title: Text(
+                context.l10n.totalIn(s.baseCurrency),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              trailing: Text(
+                formatMoney(s.baseTotal, s.baseCurrency),
+                style: Samipe.data(size: 15, weight: FontWeight.w600),
+              ),
             ),
-          const Divider(),
-          ListTile(
-            dense: true,
-            title: Text('Total in ${s.baseCurrency}', style: const TextStyle(fontWeight: FontWeight.w600)),
-            trailing: Text(formatMoney(s.baseTotal, s.baseCurrency),
-                style: Samipe.data(size: 15, weight: FontWeight.w600)),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -189,42 +212,53 @@ class _CategoryBreakdown extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          SizedBox(
-            height: 180,
-            child: PieChart(PieChartData(
-              sectionsSpace: 2,
-              centerSpaceRadius: 52,
-              sections: [
-                for (final e in entries)
-                  PieChartSectionData(
-                    value: e.value,
-                    color: colorOf(e.key),
-                    radius: 28,
-                    showTitle: false,
-                  ),
-              ],
-            )),
-          ),
-          const SizedBox(height: 12),
-          for (final e in entries)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(children: [
-                Container(width: 10, height: 10, color: colorOf(e.key)),
-                const SizedBox(width: 10),
-                Expanded(child: Text(cats[e.key]?.name ?? 'Other')),
-                Text('${(e.value / s.baseTotal * 100).toStringAsFixed(0)}%',
-                    style: Samipe.data(color: Samipe.muted)),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 100,
-                  child: Text(formatMoney(e.value, s.baseCurrency),
-                      textAlign: TextAlign.right, style: Samipe.data()),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 180,
+              child: PieChart(
+                PieChartData(
+                  sectionsSpace: 2,
+                  centerSpaceRadius: 52,
+                  sections: [
+                    for (final e in entries)
+                      PieChartSectionData(
+                        value: e.value,
+                        color: colorOf(e.key),
+                        radius: 28,
+                        showTitle: false,
+                      ),
+                  ],
                 ),
-              ]),
+              ),
             ),
-        ]),
+            const SizedBox(height: 12),
+            for (final e in entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Container(width: 10, height: 10, color: colorOf(e.key)),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(cats[e.key]?.name ?? context.l10n.other)),
+                    Text(
+                      '${(e.value / s.baseTotal * 100).toStringAsFixed(0)}%',
+                      style: Samipe.data(color: Samipe.muted),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 100,
+                      child: Text(
+                        formatMoney(e.value, s.baseCurrency),
+                        textAlign: TextAlign.right,
+                        style: Samipe.data(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -244,54 +278,63 @@ class _TrendChart extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 20, 16, 8),
         child: SizedBox(
           height: 180,
-          child: BarChart(BarChartData(
-            maxY: maxY == 0 ? 1 : maxY * 1.15,
-            gridData: FlGridData(
-              drawVerticalLine: false,
-              getDrawingHorizontalLine: (_) => const FlLine(color: Samipe.line, strokeWidth: 1),
-            ),
-            borderData: FlBorderData(show: false),
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(),
-              rightTitles: const AxisTitles(),
-              leftTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 48,
-                  getTitlesWidget: (v, meta) => SideTitleWidget(
-                    meta: meta,
-                    child: Text(formatMoney(v, currency, compact: true),
-                        style: Samipe.data(size: 10, color: Samipe.subtle)),
-                  ),
-                ),
+          child: BarChart(
+            BarChartData(
+              maxY: maxY == 0 ? 1 : maxY * 1.15,
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                getDrawingHorizontalLine: (_) => const FlLine(color: Samipe.line, strokeWidth: 1),
               ),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  getTitlesWidget: (v, meta) {
-                    final i = v.toInt();
-                    if (i < 0 || i >= data.length) return const SizedBox.shrink();
-                    return SideTitleWidget(
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(),
+                rightTitles: const AxisTitles(),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 48,
+                    getTitlesWidget: (v, meta) => SideTitleWidget(
                       meta: meta,
-                      child: Text(DateFormat.MMM().format(data[i].key).toUpperCase(),
-                          style: Samipe.data(size: 10, color: Samipe.subtle)),
-                    );
-                  },
+                      child: Text(
+                        formatMoney(v, currency, compact: true),
+                        style: Samipe.data(size: 10, color: Samipe.subtle),
+                      ),
+                    ),
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    getTitlesWidget: (v, meta) {
+                      final i = v.toInt();
+                      if (i < 0 || i >= data.length) return const SizedBox.shrink();
+                      return SideTitleWidget(
+                        meta: meta,
+                        child: Text(
+                          DateFormat.MMM().format(data[i].key).toUpperCase(),
+                          style: Samipe.data(size: 10, color: Samipe.subtle),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            barGroups: [
-              for (var i = 0; i < data.length; i++)
-                BarChartGroupData(x: i, barRods: [
-                  BarChartRodData(
-                    toY: data[i].value,
-                    width: 18,
-                    color: data[i].key == selected ? Samipe.green700 : Samipe.mint,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+              barGroups: [
+                for (var i = 0; i < data.length; i++)
+                  BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: data[i].value,
+                        width: 18,
+                        color: data[i].key == selected ? Samipe.green700 : Samipe.mint,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                      ),
+                    ],
                   ),
-                ]),
-            ],
-          )),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -303,17 +346,18 @@ class _TopMerchants extends StatelessWidget {
   final SpendSummary s;
   @override
   Widget build(BuildContext context) {
-    final top = (s.baseByMerchant.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
-        .take(5);
+    final top = (s.baseByMerchant.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(5);
     return Card(
-      child: Column(children: [
-        for (final e in top)
-          ListTile(
-            dense: true,
-            title: Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: Text(formatMoney(e.value, s.baseCurrency), style: Samipe.data()),
-          ),
-      ]),
+      child: Column(
+        children: [
+          for (final e in top)
+            ListTile(
+              dense: true,
+              title: Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: Text(formatMoney(e.value, s.baseCurrency), style: Samipe.data()),
+            ),
+        ],
+      ),
     );
   }
 }

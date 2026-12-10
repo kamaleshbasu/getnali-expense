@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:expenses/l10n/l10n.dart';
 
 import '../../core/theme.dart';
 import '../../providers.dart';
@@ -35,12 +36,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   String get _addr => _email.text.trim().toLowerCase();
 
   void _switch(_Mode m) => setState(() {
-        _mode = m;
-        _codeSent = false;
-        _error = null;
-        _info = null;
-        _code.clear();
-      });
+    _mode = m;
+    _codeSent = false;
+    _error = null;
+    _info = null;
+    _code.clear();
+  });
 
   Future<void> _run(Future<void> Function() job) async {
     setState(() {
@@ -54,10 +55,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       setState(() => _error = _authMessage(e));
     } on FunctionException catch (e) {
       final d = e.details;
-      setState(() => _error =
-          (d is Map ? d['error'] as String? : null) ?? "Couldn't send the code. Try again.");
+      setState(() => _error = (d is Map ? d['error'] as String? : null) ?? context.l10n.errSendCode);
     } catch (_) {
-      setState(() => _error = 'Something went wrong. Check your connection and try again.');
+      setState(() => _error = context.l10n.errGeneric);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -66,24 +66,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   String _authMessage(AuthException e) {
     final m = e.message.toLowerCase();
     if (m.contains('invalid login')) {
-      return "That email and password don't match. Try again, or use Forgot password.";
+      return context.l10n.errBadLogin;
     }
     if (m.contains('expired') || m.contains('invalid') && m.contains('token')) {
-      return 'That code is wrong or has expired. Ask for a new one.';
+      return context.l10n.errBadCode;
     }
     return e.message;
   }
 
   bool _checkEmail() {
     if (_emailRe.hasMatch(_addr)) return true;
-    setState(() => _error = 'Enter a valid email address.');
+    setState(() => _error = context.l10n.errInvalidEmail);
     return false;
   }
 
   Future<void> _signInWithPassword() async {
     if (!_checkEmail()) return;
     if (_password.text.isEmpty) {
-      setState(() => _error = 'Enter your password.');
+      setState(() => _error = context.l10n.errEnterPassword);
       return;
     }
     await _run(() => _sb.auth.signInWithPassword(email: _addr, password: _password.text));
@@ -98,7 +98,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       );
       setState(() {
         _codeSent = true;
-        _info = 'We sent a code to $_addr.';
+        _info = context.l10n.codeSentTo(_addr);
       });
     });
   }
@@ -106,11 +106,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Future<void> _verifyCode() async {
     final token = _code.text.trim();
     if (token.isEmpty) {
-      setState(() => _error = 'Enter the code from your email.');
+      setState(() => _error = context.l10n.errEnterCode);
       return;
     }
     if (_mode == _Mode.reset && _newPassword.text.length < 8) {
-      setState(() => _error = 'Choose a password of at least 8 characters.');
+      setState(() => _error = context.l10n.errPasswordLength);
       return;
     }
     await _run(() async {
@@ -126,9 +126,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final title = switch (_mode) {
-      _Mode.password => 'Sign in',
-      _Mode.code => 'Sign in or create an account',
-      _Mode.reset => 'Reset your password',
+      _Mode.password => context.l10n.signInTitle,
+      _Mode.code => context.l10n.signInCodeTitle,
+      _Mode.reset => context.l10n.resetTitle,
     };
     final muted = Theme.of(context).textTheme.bodyLarge?.copyWith(color: Samipe.muted);
 
@@ -141,28 +141,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const Eyebrow('nali expenses', accent: true),
               const SizedBox(height: 16),
               Text.rich(
-                TextSpan(children: [
-                  const TextSpan(text: 'Every receipt, '),
-                  TextSpan(
-                    text: 'counted.',
-                    style: Samipe.display(40)
-                        .copyWith(fontWeight: FontWeight.w500, color: Samipe.green700),
-                  ),
-                ]),
+                TextSpan(
+                  children: [
+                    TextSpan(text: context.l10n.brandTagline1),
+                    TextSpan(
+                      text: context.l10n.brandTagline2,
+                      style: Samipe.display(40).copyWith(fontWeight: FontWeight.w500, color: Samipe.green700),
+                    ),
+                  ],
+                ),
                 style: Samipe.display(40),
               ),
               const SizedBox(height: 28),
               Text(title, style: Samipe.display(24)),
               const SizedBox(height: 6),
-              Text(
-                switch (_mode) {
-                  _Mode.password => 'Use the email and password for your account.',
-                  _Mode.code => "We'll email you a 6-digit code. New here? This creates "
-                      'your account. You can add a password later in Settings.',
-                  _Mode.reset => "We'll email you a code. Enter it with your new password.",
-                },
-                style: muted,
-              ),
+              Text(switch (_mode) {
+                _Mode.password => context.l10n.signInPasswordIntro,
+                _Mode.code => context.l10n.signInCodeIntro,
+                _Mode.reset => context.l10n.resetIntro,
+              }, style: muted),
               const SizedBox(height: 20),
               TextField(
                 controller: _email,
@@ -170,9 +167,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 autofillHints: const [AutofillHints.email, AutofillHints.username],
-                decoration: const InputDecoration(labelText: 'Email'),
-                textInputAction:
-                    _mode == _Mode.password ? TextInputAction.next : TextInputAction.done,
+                decoration: InputDecoration(labelText: context.l10n.email),
+                textInputAction: _mode == _Mode.password ? TextInputAction.next : TextInputAction.done,
                 onSubmitted: (_) => _mode == _Mode.password ? null : _sendCode(),
               ),
               if (_mode == _Mode.password) ...[
@@ -182,7 +178,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   obscureText: _obscure,
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
-                    labelText: 'Password',
+                    labelText: context.l10n.password,
                     suffixIcon: IconButton(
                       icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                       onPressed: () => setState(() => _obscure = !_obscure),
@@ -197,7 +193,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   controller: _code,
                   keyboardType: TextInputType.number,
                   autofillHints: const [AutofillHints.oneTimeCode],
-                  decoration: const InputDecoration(labelText: 'Code from your email'),
+                  decoration: InputDecoration(labelText: context.l10n.codeFromEmail),
                   style: Samipe.data(size: 20),
                   onSubmitted: (_) => _mode == _Mode.reset ? null : _verifyCode(),
                 ),
@@ -208,8 +204,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     obscureText: _obscure,
                     autofillHints: const [AutofillHints.newPassword],
                     decoration: InputDecoration(
-                      labelText: 'New password',
-                      helperText: 'At least 8 characters.',
+                      labelText: context.l10n.newPassword,
+                      helperText: context.l10n.atLeast8,
                       suffixIcon: IconButton(
                         icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                         onPressed: () => setState(() => _obscure = !_obscure),
@@ -239,32 +235,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
                     : Text(switch (_mode) {
-                        _Mode.password => 'Sign in',
-                        _Mode.code => _codeSent ? 'Continue' : 'Email me a code',
-                        _Mode.reset => _codeSent ? 'Set new password' : 'Email me a reset code',
+                        _Mode.password => context.l10n.signInTitle,
+                        _Mode.code => _codeSent ? context.l10n.continueLabel : context.l10n.emailMeCode,
+                        _Mode.reset =>
+                          _codeSent ? context.l10n.setNewPassword : context.l10n.emailMeResetCode,
                       }),
               ),
               const SizedBox(height: 4),
               if (_mode == _Mode.password) ...[
                 TextButton(
                   onPressed: _busy ? null : () => _switch(_Mode.reset),
-                  child: const Text('Forgot password?'),
+                  child: Text(context.l10n.forgotPassword),
                 ),
                 TextButton(
                   onPressed: _busy ? null : () => _switch(_Mode.code),
-                  child: const Text('New here, or no password? Get an emailed code'),
+                  child: Text(context.l10n.useEmailedCode),
                 ),
               ] else ...[
                 if (_codeSent)
-                  TextButton(
-                    onPressed: _busy ? null : _sendCode,
-                    child: const Text('Send a new code'),
-                  ),
+                  TextButton(onPressed: _busy ? null : _sendCode, child: Text(context.l10n.sendNewCode)),
                 TextButton(
                   onPressed: _busy ? null : () => _switch(_Mode.password),
-                  child: const Text('Sign in with a password instead'),
+                  child: Text(context.l10n.usePasswordInstead),
                 ),
               ],
               const SizedBox(height: 16),
@@ -272,14 +267,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: _busy ? null : () => ref.read(localModeProvider.notifier).set(true),
-                child: const Text('Continue without an account'),
+                child: Text(context.l10n.continueWithoutAccount),
               ),
               const SizedBox(height: 8),
-              const Text(
-                "Without an account, receipts stay on this phone only and you can't invite "
-                'people. You can sign in later from Settings and keep everything.',
+              Text(
+                context.l10n.withoutAccountNote,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Samipe.muted, fontSize: 13),
+                style: const TextStyle(color: Samipe.muted, fontSize: 13),
               ),
             ],
           ),

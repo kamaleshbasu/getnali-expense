@@ -22,8 +22,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(label.toUpperCase(),
-          style: Samipe.label(color: fg).copyWith(fontSize: 10.5)),
+      child: Text(label.toUpperCase(), style: Samipe.label(color: fg).copyWith(fontSize: 10.5)),
     );
   }
 }
@@ -36,15 +35,12 @@ class Eyebrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (accent) ...[
-            Container(width: 7, height: 7, color: Samipe.coral),
-            const SizedBox(width: 8),
-          ],
-          Text(text.toUpperCase(), style: Samipe.label()),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (accent) ...[Container(width: 7, height: 7, color: Samipe.coral), const SizedBox(width: 8)],
+      Text(text.toUpperCase(), style: Samipe.label()),
+    ],
+  );
 }
 
 class StatTile extends StatelessWidget {
@@ -55,26 +51,26 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Eyebrow(label),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(value, style: Samipe.display(28)),
-              ),
-              if (caption != null) ...[
-                const SizedBox(height: 4),
-                Text(caption!, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Samipe.muted)),
-              ],
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Eyebrow(label),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: Samipe.display(28)),
           ),
-        ),
-      );
+          if (caption != null) ...[
+            const SizedBox(height: 4),
+            Text(caption!, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Samipe.muted)),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 /// Hairline-bordered section with an eyebrow title.
@@ -86,19 +82,21 @@ class Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    padding: const EdgeInsets.only(top: 24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Row(children: [
-              Expanded(child: Eyebrow(title)),
-              ?trailing,
-            ]),
-            const SizedBox(height: 10),
-            child,
+            Expanded(child: Eyebrow(title)),
+            ?trailing,
           ],
         ),
-      );
+        const SizedBox(height: 10),
+        child,
+      ],
+    ),
+  );
 }
 
 class EmptyState extends StatelessWidget {
@@ -109,31 +107,32 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _LineReceipt(),
-              const SizedBox(height: 20),
-              Text(title, style: Samipe.display(24), textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Text(body,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Samipe.muted)),
-              if (action != null) ...[const SizedBox(height: 20), action!],
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _LineReceipt(),
+          const SizedBox(height: 20),
+          Text(title, style: Samipe.display(24), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Samipe.muted),
           ),
-        ),
-      );
+          if (action != null) ...[const SizedBox(height: 20), action!],
+        ],
+      ),
+    ),
+  );
 }
 
 /// A receipt drawn in hairlines, with one coral dashed line: samipe's line device.
 class _LineReceipt extends StatelessWidget {
   const _LineReceipt();
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: const Size(96, 120), painter: _ReceiptPainter());
+  Widget build(BuildContext context) => CustomPaint(size: const Size(96, 120), painter: _ReceiptPainter());
 }
 
 class _ReceiptPainter extends CustomPainter {

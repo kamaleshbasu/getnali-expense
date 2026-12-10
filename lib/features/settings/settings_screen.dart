@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:expenses/l10n/l10n.dart';
 
 import '../../core/env.dart';
 import '../../core/theme.dart';
@@ -20,108 +21,116 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final fx = ref.watch(fxProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(context.l10n.navSettings)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
         children: [
-          const Section(title: 'Receipt reading', child: AiSettingsForm()),
+          Section(title: context.l10n.receiptReading, child: AiSettingsForm()),
           Section(
-            title: 'Money',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const CurrencyField(),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: Text(
-                    fx.lastUpdated == null
-                        ? 'Exchange rates not loaded yet.'
-                        : 'Exchange rates updated ${DateFormat.MMMd().add_jm().format(fx.lastUpdated!)}. '
-                            'Checked every hour.',
-                    style: const TextStyle(color: Samipe.muted, fontSize: 13),
-                  ),
+            title: context.l10n.money,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const CurrencyField(),
+                const SizedBox(height: 12),
+                const LanguageField(),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        fx.lastUpdated == null
+                            ? context.l10n.ratesNotLoaded
+                            : context.l10n.ratesUpdatedAt(DateFormat.MMMd().add_jm().format(fx.lastUpdated!)),
+                        style: const TextStyle(color: Samipe.muted, fontSize: 13),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        final ok = await fx.refreshIfStale(force: true);
+                        ref.read(fxVersionProvider.notifier).bump();
+                        if (context.mounted) {
+                          showSnack(context, ok ? context.l10n.ratesUpdated : context.l10n.errRates);
+                        }
+                      },
+                      child: Text(context.l10n.refresh),
+                    ),
+                  ],
                 ),
-                TextButton(
-                  onPressed: () async {
-                    final ok = await fx.refreshIfStale(force: true);
-                    ref.read(fxVersionProvider.notifier).bump();
-                    if (context.mounted) {
-                      showSnack(context, ok ? 'Exchange rates updated.' : "Couldn't reach the rates service.");
-                    }
-                  },
-                  child: const Text('Refresh'),
-                ),
-              ]),
-              Text(FxService.attribution, style: Samipe.data(size: 11, color: Samipe.subtle)),
-            ]),
+                Text(FxService.attribution, style: Samipe.data(size: 11, color: Samipe.subtle)),
+              ],
+            ),
           ),
           Section(
-            title: 'Data',
+            title: context.l10n.data,
             child: Card(
-              child: Column(children: [
-                ListTile(
-                  leading: const Icon(Icons.category_outlined),
-                  title: const Text('Categories'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/categories'),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.ios_share),
-                  title: const Text('Export to Excel'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/export'),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.cloud_outlined),
-                  title: const Text('Cloud archive'),
-                  subtitle: const Text('Move old receipt images off your phone'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/archive'),
-                ),
-              ]),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.category_outlined),
+                    title: Text(context.l10n.categories),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/categories'),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.ios_share),
+                    title: Text(context.l10n.exportToExcel),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/export'),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.cloud_outlined),
+                    title: Text(context.l10n.cloudArchive),
+                    subtitle: Text(context.l10n.cloudArchiveSub),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/archive'),
+                  ),
+                ],
+              ),
             ),
           ),
           if (user == null && Env.hasSupabase)
             Section(
-              title: 'Account',
+              title: context.l10n.account,
               child: Card(
                 child: ListTile(
                   leading: const Icon(Icons.login),
-                  title: const Text('Sign in'),
-                  subtitle: const Text(
-                      'Using the app without an account. Sign in to invite people; '
-                      'your receipts on this phone are kept.'),
+                  title: Text(context.l10n.signInTitle),
+                  subtitle: Text(context.l10n.localModeNote),
                   onTap: () => ref.read(localModeProvider.notifier).set(false),
                 ),
               ),
             ),
           if (user != null)
             Section(
-              title: 'Account',
+              title: context.l10n.account,
               child: Card(
-                child: Column(children: [
-                  ListTile(
-                    leading: const Icon(Icons.person_outline),
-                    title: Text(user.email ?? ''),
-                    subtitle: const Text('Signed in'),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.password),
-                    title: const Text('Set or change password'),
-                    subtitle: const Text('Sign in with email and password next time.'),
-                    onTap: () => _setPassword(context, ref),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.logout),
-                    title: const Text('Sign out'),
-                    onTap: () => ref.read(supabaseProvider)?.auth.signOut(),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.delete_forever_outlined, color: Samipe.red),
-                    title: const Text('Delete account', style: TextStyle(color: Samipe.red)),
-                    subtitle: const Text('Removes your account, shared data and everything on this phone.'),
-                    onTap: () => _deleteAccount(context, ref),
-                  ),
-                ]),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.person_outline),
+                      title: Text(user.email ?? ''),
+                      subtitle: Text(context.l10n.signedIn),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.password),
+                      title: Text(context.l10n.setChangePassword),
+                      subtitle: Text(context.l10n.setChangePasswordSub),
+                      onTap: () => _setPassword(context, ref),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.logout),
+                      title: Text(context.l10n.signOut),
+                      onTap: () => ref.read(supabaseProvider)?.auth.signOut(),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.delete_forever_outlined, color: Samipe.red),
+                      title: Text(context.l10n.deleteAccount, style: TextStyle(color: Samipe.red)),
+                      subtitle: Text(context.l10n.deleteAccountSub),
+                      onTap: () => _deleteAccount(context, ref),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -137,30 +146,36 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => AlertDialog(
-          title: const Text('Set a password'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-              controller: a,
-              obscureText: true,
-              autofillHints: const [AutofillHints.newPassword],
-              decoration: const InputDecoration(labelText: 'New password', helperText: 'At least 8 characters.'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: b,
-              obscureText: true,
-              decoration: InputDecoration(labelText: 'Type it again', errorText: error),
-            ),
-          ]),
+          title: Text(context.l10n.setPassword),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: a,
+                obscureText: true,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: InputDecoration(
+                  labelText: context.l10n.newPassword,
+                  helperText: context.l10n.atLeast8,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: b,
+                obscureText: true,
+                decoration: InputDecoration(labelText: context.l10n.typeAgain, errorText: error),
+              ),
+            ],
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.cancel)),
             FilledButton(
               onPressed: () {
-                if (a.text.length < 8) return set(() => error = 'Use at least 8 characters.');
-                if (a.text != b.text) return set(() => error = "Those don't match.");
+                if (a.text.length < 8) return set(() => error = context.l10n.errMin8);
+                if (a.text != b.text) return set(() => error = context.l10n.errMismatch);
                 Navigator.pop(ctx, a.text);
               },
-              child: const Text('Save'),
+              child: Text(context.l10n.save),
             ),
           ],
         ),
@@ -169,7 +184,7 @@ class SettingsScreen extends ConsumerWidget {
     if (password == null) return;
     try {
       await ref.read(supabaseProvider)!.auth.updateUser(UserAttributes(password: password));
-      if (context.mounted) showSnack(context, 'Password saved.');
+      if (context.mounted) showSnack(context, context.l10n.passwordSaved);
     } on AuthException catch (e) {
       if (context.mounted) showSnack(context, e.message);
     }
@@ -179,17 +194,14 @@ class SettingsScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete your account?'),
-        content: const Text(
-          'This deletes your account, your invites, receipts shared with you, '
-          'and every receipt on this phone. It cannot be undone. Export first if you want a copy.',
-        ),
+        title: Text(context.l10n.deleteAccountTitle),
+        content: Text(context.l10n.deleteAccountBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Samipe.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete everything'),
+            child: Text(context.l10n.deleteEverything),
           ),
         ],
       ),
@@ -203,5 +215,25 @@ class SettingsScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) showSnack(context, '$e');
     }
+  }
+}
+
+class LanguageField extends ConsumerWidget {
+  const LanguageField({super.key});
+
+  static const _names = {'en': 'English', 'es': 'Español', 'zh': '简体中文', 'ja': '日本語'};
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final code = ref.watch(localeProvider);
+    return DropdownButtonFormField<String?>(
+      initialValue: code,
+      decoration: InputDecoration(labelText: context.l10n.language),
+      items: [
+        DropdownMenuItem(value: null, child: Text(context.l10n.systemLanguage)),
+        for (final c in AppLocale.supported) DropdownMenuItem(value: c, child: Text(_names[c]!)),
+      ],
+      onChanged: (c) => ref.read(localeProvider.notifier).set(c),
+    );
   }
 }

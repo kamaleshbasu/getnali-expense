@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:expenses/l10n/l10n.dart';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +17,8 @@ import '../../providers.dart';
 import '../../widgets/common.dart';
 
 final _detailProvider = StreamProvider.family<ReceiptWithDetails?, String>(
-    (ref, id) => ref.watch(repoProvider).watchDetails(id));
+  (ref, id) => ref.watch(repoProvider).watchDetails(id),
+);
 
 class ReceiptDetailScreen extends ConsumerWidget {
   const ReceiptDetailScreen({super.key, required this.id});
@@ -26,10 +29,10 @@ class ReceiptDetailScreen extends ConsumerWidget {
     final async = ref.watch(_detailProvider(id));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Receipt'),
+        title: Text(context.l10n.receipt),
         actions: [
           IconButton(
-            tooltip: 'Delete',
+            tooltip: context.l10n.delete,
             icon: const Icon(Icons.delete_outline),
             onPressed: () => _delete(context, ref),
           ),
@@ -39,7 +42,7 @@ class ReceiptDetailScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
         data: (d) => d == null
-            ? const EmptyState(title: 'Receipt not found', body: 'It may have been deleted.')
+            ? EmptyState(title: context.l10n.receiptNotFound, body: context.l10n.maybeDeleted)
             : _Body(d: d),
       ),
     );
@@ -49,14 +52,14 @@ class ReceiptDetailScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete this receipt?'),
-        content: const Text('The receipt and its image are removed from this phone.'),
+        title: Text(context.l10n.deleteReceiptTitle),
+        content: Text(context.l10n.deleteReceiptBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.keep)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Samipe.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -93,201 +96,243 @@ class _Body extends ConsumerWidget {
         if (r.duplicateOfId != null && r.status == 'accepted')
           _Banner(
             tone: PillTone.awaiting,
-            title: 'Possible duplicate',
-            body: 'Another receipt has the same merchant, date and total.',
+            title: context.l10n.possibleDuplicate,
+            body: context.l10n.duplicateBody,
             actions: [
               TextButton(
                 onPressed: () => context.push('/receipt/${r.duplicateOfId}'),
-                child: const Text('View the other one'),
+                child: Text(context.l10n.viewOther),
               ),
               TextButton(
                 onPressed: () => save(const ReceiptsCompanion(duplicateOfId: Value(null))),
-                child: const Text('Not a duplicate'),
+                child: Text(context.l10n.notDuplicate),
               ),
             ],
           ),
         if (r.needsReview && r.notes != null && r.status == 'accepted')
           _Banner(
             tone: PillTone.clarification,
-            title: 'Check these details',
+            title: context.l10n.checkDetails,
             body: r.notes!,
             actions: [
               TextButton(
                 onPressed: () => save(const ReceiptsCompanion(needsReview: Value(false))),
-                child: const Text('Looks right'),
+                child: Text(context.l10n.looksRight),
               ),
             ],
           ),
         if (r.uploadedByEmail != null) _InviteeStatus(receipt: r),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.merchant.isEmpty ? 'Unknown merchant' : r.merchant, style: Samipe.display(28)),
-              const SizedBox(height: 6),
-              Text(DateFormat.yMMMEd().format(r.purchaseDate).toUpperCase(),
-                  style: Samipe.data(color: Samipe.muted)),
-              const SizedBox(height: 14),
-              Text(formatMoney(r.total, cur), style: Samipe.display(36)),
-              if (cur != base && converted != null)
-                Text('≈ ${formatMoney(converted, base)}',
-                    style: Samipe.data(color: Samipe.muted)),
-            ]),
-          ),
-          if (r.imagePath != null)
-            _Thumb(path: r.imagePath!, mime: r.mimeType)
-          else if (r.archivedAt != null)
-            _ArchivedThumb(receipt: r),
-        ]),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    r.merchant.isEmpty ? context.l10n.unknownMerchant : r.merchant,
+                    style: Samipe.display(28),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    DateFormat.yMMMEd().format(r.purchaseDate).toUpperCase(),
+                    style: Samipe.data(color: Samipe.muted),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(formatMoney(r.total, cur), style: Samipe.display(36)),
+                  if (cur != base && converted != null)
+                    Text('≈ ${formatMoney(converted, base)}', style: Samipe.data(color: Samipe.muted)),
+                ],
+              ),
+            ),
+            if (r.imagePath != null)
+              _Thumb(path: r.imagePath!, mime: r.mimeType)
+            else if (r.archivedAt != null)
+              _ArchivedThumb(receipt: r),
+          ],
+        ),
         Section(
-          title: 'Details',
+          title: context.l10n.details,
           child: Card(
-            child: Column(children: [
-              _EditRow(
-                label: 'Merchant',
-                value: r.merchant,
-                onTap: () async {
-                  final v = await _text(context, 'Merchant', r.merchant);
-                  if (v != null) await save(ReceiptsCompanion(merchant: Value(v)));
-                },
-              ),
-              _EditRow(
-                label: 'Date',
-                value: DateFormat.yMMMd().format(r.purchaseDate),
-                onTap: () async {
-                  final v = await showDatePicker(
-                    context: context,
-                    initialDate: r.purchaseDate,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime.now().add(const Duration(days: 1)),
-                  );
-                  if (v != null) await save(ReceiptsCompanion(purchaseDate: Value(v)));
-                },
-              ),
-              _EditRow(
-                label: 'Category',
-                value: cat?.name ?? 'Other',
-                onTap: () async {
-                  final v = await showModalBottomSheet<String>(
-                    context: context,
-                    showDragHandle: true,
-                    builder: (ctx) => ListView(shrinkWrap: true, children: [
-                      for (final c in cats)
-                        ListTile(
-                          leading: Icon(iconFor(c.iconCodePoint)),
-                          title: Text(c.name),
-                          selected: c.id == r.categoryId,
-                          onTap: () => Navigator.pop(ctx, c.id),
-                        ),
-                    ]),
-                  );
-                  if (v != null) await save(ReceiptsCompanion(categoryId: Value(v)));
-                },
-              ),
-              _EditRow(
-                label: 'Currency',
-                value: cur,
-                onTap: () async {
-                  final v = await _text(context, 'Currency (ISO code, e.g. USD)', cur);
-                  if (v != null && v.trim().length == 3) {
-                    await save(ReceiptsCompanion(currency: Value(v.trim().toUpperCase())));
-                  }
-                },
-              ),
-              _EditRow(
-                label: 'Payment',
-                value: r.paymentMethod ?? '—',
-                onTap: () async {
-                  final v = await _text(context, 'Payment method', r.paymentMethod ?? '');
-                  if (v != null) await save(ReceiptsCompanion(paymentMethod: Value(v)));
-                },
-              ),
-              if (r.uploadedByEmail != null)
-                _EditRow(label: 'Added by', value: r.uploadedByEmail!),
-            ]),
+            child: Column(
+              children: [
+                _EditRow(
+                  label: context.l10n.merchant,
+                  value: r.merchant,
+                  onTap: () async {
+                    final v = await _text(context, context.l10n.merchant, r.merchant);
+                    if (v != null) await save(ReceiptsCompanion(merchant: Value(v)));
+                  },
+                ),
+                _EditRow(
+                  label: context.l10n.date,
+                  value: DateFormat.yMMMd().format(r.purchaseDate),
+                  onTap: () async {
+                    final v = await showDatePicker(
+                      context: context,
+                      initialDate: r.purchaseDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now().add(const Duration(days: 1)),
+                    );
+                    if (v != null) await save(ReceiptsCompanion(purchaseDate: Value(v)));
+                  },
+                ),
+                _EditRow(
+                  label: context.l10n.category,
+                  value: cat?.name ?? context.l10n.other,
+                  onTap: () async {
+                    final v = await showModalBottomSheet<String>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (ctx) => ListView(
+                        shrinkWrap: true,
+                        children: [
+                          for (final c in cats)
+                            ListTile(
+                              leading: Icon(iconFor(c.iconCodePoint)),
+                              title: Text(c.name),
+                              selected: c.id == r.categoryId,
+                              onTap: () => Navigator.pop(ctx, c.id),
+                            ),
+                        ],
+                      ),
+                    );
+                    if (v != null) await save(ReceiptsCompanion(categoryId: Value(v)));
+                  },
+                ),
+                _EditRow(
+                  label: context.l10n.currency,
+                  value: cur,
+                  onTap: () async {
+                    final v = await _text(context, context.l10n.currencyPrompt, cur);
+                    if (v != null && v.trim().length == 3) {
+                      await save(ReceiptsCompanion(currency: Value(v.trim().toUpperCase())));
+                    }
+                  },
+                ),
+                _EditRow(
+                  label: context.l10n.payment,
+                  value: r.paymentMethod ?? '—',
+                  onTap: () async {
+                    final v = await _text(context, context.l10n.paymentMethod, r.paymentMethod ?? '');
+                    if (v != null) await save(ReceiptsCompanion(paymentMethod: Value(v)));
+                  },
+                ),
+                if (r.uploadedByEmail != null)
+                  _EditRow(label: context.l10n.addedBy, value: r.uploadedByEmail!),
+              ],
+            ),
           ),
         ),
         Section(
-          title: 'Items · ${d.items.length}',
+          title: context.l10n.itemsCount(d.items.length),
           trailing: TextButton.icon(
             onPressed: () async {
               final v = await _itemDialog(context, null, cur);
               if (v != null) await _repo(ref).addItem(r.id, v.$1, v.$3);
             },
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Add'),
+            label: Text(context.l10n.add),
           ),
           child: Card(
-            child: Column(children: [
-              if (d.items.isEmpty)
-                const ListTile(title: Text('No items were read.', style: TextStyle(color: Samipe.muted))),
-              for (final i in d.items)
-                Dismissible(
-                  key: ValueKey(i.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    color: Samipe.red50,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 16),
-                    child: const Icon(Icons.delete_outline, color: Samipe.red),
+            child: Column(
+              children: [
+                if (d.items.isEmpty)
+                  ListTile(
+                    title: Text(context.l10n.noItems, style: TextStyle(color: Samipe.muted)),
                   ),
-                  onDismissed: (_) => _repo(ref).deleteItem(i.id),
-                  child: ListTile(
-                    dense: true,
-                    title: Text(i.name),
-                    subtitle: i.quantity != 1 || i.unitPrice != null
-                        ? Text(
-                            '${_qty(i.quantity)} × ${i.unitPrice == null ? '' : formatMoney(i.unitPrice!, cur)}',
-                            style: Samipe.data(size: 11, color: Samipe.muted))
-                        : null,
-                    trailing: Text(formatMoney(i.amount, cur), style: Samipe.data()),
-                    onTap: () async {
-                      final v = await _itemDialog(context, i, cur);
-                      if (v != null) {
-                        await _repo(ref).updateItem(
-                          i.id,
-                          ReceiptItemsCompanion(
-                            name: Value(v.$1),
-                            quantity: Value(v.$2),
-                            amount: Value(v.$3),
-                          ),
-                        );
-                      }
-                    },
+                for (final i in d.items)
+                  Dismissible(
+                    key: ValueKey(i.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      color: Samipe.red50,
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.only(right: 16),
+                      child: const Icon(Icons.delete_outline, color: Samipe.red),
+                    ),
+                    onDismissed: (_) => _repo(ref).deleteItem(i.id),
+                    child: ListTile(
+                      dense: true,
+                      title: Text(i.name),
+                      subtitle: i.quantity != 1 || i.unitPrice != null
+                          ? Text(
+                              '${_qty(i.quantity)} × ${i.unitPrice == null ? '' : formatMoney(i.unitPrice!, cur)}',
+                              style: Samipe.data(size: 11, color: Samipe.muted),
+                            )
+                          : null,
+                      trailing: Text(formatMoney(i.amount, cur), style: Samipe.data()),
+                      onTap: () async {
+                        final v = await _itemDialog(context, i, cur);
+                        if (v != null) {
+                          await _repo(ref).updateItem(
+                            i.id,
+                            ReceiptItemsCompanion(
+                              name: Value(v.$1),
+                              quantity: Value(v.$2),
+                              amount: Value(v.$3),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
-            ]),
+              ],
+            ),
           ),
         ),
         Section(
-          title: 'Totals',
+          title: context.l10n.totals,
           child: Card(
-            child: Column(children: [
-              _AmountRow('Subtotal', r.subtotal, cur,
-                  (v) => save(ReceiptsCompanion(subtotal: Value(v)))),
-              for (final t in d.taxes)
-                _EditRow(
-                  label: t.ratePercent == null
-                      ? t.label
-                      : '${t.label} (${t.ratePercent!.toStringAsFixed(t.ratePercent! % 1 == 0 ? 0 : 2)}%)',
-                  value: formatMoney(t.amount, cur),
-                  mono: true,
+            child: Column(
+              children: [
+                _AmountRow(
+                  context.l10n.subtotal,
+                  r.subtotal,
+                  cur,
+                  (v) => save(ReceiptsCompanion(subtotal: Value(v))),
                 ),
-              _AmountRow('Tax total', r.taxTotal, cur,
-                  (v) => save(ReceiptsCompanion(taxTotal: Value(v)))),
-              if (r.tip != 0)
-                _AmountRow('Tip', r.tip, cur, (v) => save(ReceiptsCompanion(tip: Value(v)))),
-              if (r.discount != 0)
-                _AmountRow('Discount', r.discount, cur,
-                    (v) => save(ReceiptsCompanion(discount: Value(v)))),
-              _AmountRow('Total', r.total, cur, (v) => save(ReceiptsCompanion(total: Value(v))),
-                  strong: true),
-            ]),
+                for (final t in d.taxes)
+                  _EditRow(
+                    label: t.ratePercent == null
+                        ? t.label
+                        : '${t.label} (${t.ratePercent!.toStringAsFixed(t.ratePercent! % 1 == 0 ? 0 : 2)}%)',
+                    value: formatMoney(t.amount, cur),
+                    mono: true,
+                  ),
+                _AmountRow(
+                  context.l10n.taxTotal,
+                  r.taxTotal,
+                  cur,
+                  (v) => save(ReceiptsCompanion(taxTotal: Value(v))),
+                ),
+                if (r.tip != 0)
+                  _AmountRow(context.l10n.tip, r.tip, cur, (v) => save(ReceiptsCompanion(tip: Value(v)))),
+                if (r.discount != 0)
+                  _AmountRow(
+                    context.l10n.discount,
+                    r.discount,
+                    cur,
+                    (v) => save(ReceiptsCompanion(discount: Value(v))),
+                  ),
+                _AmountRow(
+                  context.l10n.total,
+                  r.total,
+                  cur,
+                  (v) => save(ReceiptsCompanion(total: Value(v))),
+                  strong: true,
+                ),
+              ],
+            ),
           ),
         ),
         if (r.llmModel != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: Text('Read by ${r.llmModel}', style: Samipe.data(size: 11, color: Samipe.subtle)),
+            child: Text(
+              context.l10n.readBy(r.llmModel ?? ''),
+              style: Samipe.data(size: 11, color: Samipe.subtle),
+            ),
           ),
       ],
     );
@@ -303,8 +348,8 @@ class _Body extends ConsumerWidget {
         title: Text(label),
         content: TextField(controller: c, autofocus: true),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(context.l10n.save)),
         ],
       ),
     );
@@ -317,38 +362,46 @@ class _Body extends ConsumerWidget {
     return showDialog<(String, double, double)>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(i == null ? 'Add item' : 'Edit item'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'Item')),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: qty,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Qty'),
-              ),
+        title: Text(i == null ? context.l10n.addItem : context.l10n.editItem),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: name,
+              decoration: InputDecoration(labelText: context.l10n.item),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
-              child: TextField(
-                controller: amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: 'Amount ($cur)'),
-              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: qty,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(labelText: context.l10n.qty),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: amount,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(labelText: context.l10n.amountIn(cur)),
+                  ),
+                ),
+              ],
             ),
-          ]),
-        ]),
+          ],
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.cancel)),
           FilledButton(
             onPressed: () {
               final a = double.tryParse(amount.text.replaceAll(',', ''));
               if (name.text.trim().isEmpty || a == null) return;
               Navigator.pop(ctx, (name.text.trim(), double.tryParse(qty.text) ?? 1, a));
             },
-            child: const Text('Save'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
@@ -376,13 +429,14 @@ class _InviteeStatus extends ConsumerWidget {
 
     return _Banner(
       tone: accepted ? PillTone.approved : PillTone.conflict,
-      title: accepted ? 'Accepted' : 'Rejected',
-      body: 'Added by ${receipt.uploadedByEmail}. '
-          '${accepted ? 'It counts towards your totals.' : 'It is left out of your totals.'}',
+      title: accepted ? context.l10n.accepted : context.l10n.rejected,
+      body: accepted
+          ? context.l10n.addedByBodyAccepted(receipt.uploadedByEmail ?? '')
+          : context.l10n.addedByBodyRejected(receipt.uploadedByEmail ?? ''),
       actions: [
         TextButton(
           onPressed: () => set(accepted ? 'rejected' : 'accepted'),
-          child: Text(accepted ? 'Reject' : 'Accept'),
+          child: Text(accepted ? context.l10n.reject : context.l10n.accept),
         ),
       ],
     );
@@ -409,12 +463,15 @@ class _Banner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Samipe.radiusMd)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        StatusPill(title, tone: tone),
-        const SizedBox(height: 6),
-        Text(body),
-        if (actions.isNotEmpty) Wrap(children: actions),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          StatusPill(title, tone: tone),
+          const SizedBox(height: 6),
+          Text(body),
+          if (actions.isNotEmpty) Wrap(children: actions),
+        ],
+      ),
     );
   }
 }
@@ -428,22 +485,27 @@ class _EditRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        dense: true,
-        onTap: onTap,
-        title: Text(label, style: const TextStyle(color: Samipe.muted)),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
-            child: Text(value.isEmpty ? '—' : value,
-                overflow: TextOverflow.ellipsis,
-                style: mono ? Samipe.data() : const TextStyle(fontSize: 15)),
+    dense: true,
+    onTap: onTap,
+    title: Text(label, style: const TextStyle(color: Samipe.muted)),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
+          child: Text(
+            value.isEmpty ? '—' : value,
+            overflow: TextOverflow.ellipsis,
+            style: mono ? Samipe.data() : const TextStyle(fontSize: 15),
           ),
-          if (onTap != null) ...[
-            const SizedBox(width: 4),
-            const Icon(Icons.edit_outlined, size: 16, color: Samipe.subtle),
-          ],
-        ]),
-      );
+        ),
+        if (onTap != null) ...[
+          const SizedBox(width: 4),
+          const Icon(Icons.edit_outlined, size: 16, color: Samipe.subtle),
+        ],
+      ],
+    ),
+  );
 }
 
 class _AmountRow extends StatelessWidget {
@@ -456,36 +518,41 @@ class _AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        dense: true,
-        title: Text(label,
-            style: TextStyle(
-                color: strong ? Samipe.ink : Samipe.muted,
-                fontWeight: strong ? FontWeight.w600 : null)),
-        trailing: Text(formatMoney(value, currency),
-            style: Samipe.data(size: strong ? 16 : 13, weight: strong ? FontWeight.w600 : null)),
-        onTap: () async {
-          final c = TextEditingController(text: value.toStringAsFixed(minorUnits(currency)));
-          final v = await showDialog<double>(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text('$label ($currency)'),
-              content: TextField(
-                controller: c,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, double.tryParse(c.text.replaceAll(',', ''))),
-                  child: const Text('Save'),
-                ),
-              ],
+    dense: true,
+    title: Text(
+      label,
+      style: TextStyle(
+        color: strong ? Samipe.ink : Samipe.muted,
+        fontWeight: strong ? FontWeight.w600 : null,
+      ),
+    ),
+    trailing: Text(
+      formatMoney(value, currency),
+      style: Samipe.data(size: strong ? 16 : 13, weight: strong ? FontWeight.w600 : null),
+    ),
+    onTap: () async {
+      final c = TextEditingController(text: value.toStringAsFixed(minorUnits(currency)));
+      final v = await showDialog<double>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('$label ($currency)'),
+          content: TextField(
+            controller: c,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, double.tryParse(c.text.replaceAll(',', ''))),
+              child: Text(context.l10n.save),
             ),
-          );
-          if (v != null) await onSave(roundMoney(v, currency));
-        },
+          ],
+        ),
       );
+      if (v != null) await onSave(roundMoney(v, currency));
+    },
+  );
 }
 
 class _Thumb extends StatelessWidget {
@@ -500,12 +567,14 @@ class _Thumb extends StatelessWidget {
     return GestureDetector(
       onTap: isPdf
           ? null
-          : () => Navigator.of(context).push(MaterialPageRoute<void>(
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
                 builder: (_) => Scaffold(
                   appBar: AppBar(),
                   body: InteractiveViewer(maxScale: 5, child: Center(child: Image.file(file))),
                 ),
-              )),
+              ),
+            ),
       child: Container(
         width: 84,
         height: 112,
@@ -536,13 +605,13 @@ class _ArchivedThumbState extends ConsumerState<_ArchivedThumb> {
   Future<void> _restore() async {
     final svc = ref.read(archiveProvider);
     if (svc == null) {
-      showSnack(context, 'Sign in to restore archived images.');
+      showSnack(context, context.l10n.signInToRestore);
       return;
     }
     setState(() => _busy = true);
     try {
       final n = await svc.restore([widget.receipt]);
-      if (mounted && n == 0) showSnack(context, "Couldn't restore the image. Try again.");
+      if (mounted && n == 0) showSnack(context, context.l10n.errRestoreImage);
     } catch (e) {
       if (mounted) showSnack(context, '$e');
     } finally {
@@ -552,23 +621,26 @@ class _ArchivedThumbState extends ConsumerState<_ArchivedThumb> {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: _busy ? null : _restore,
-        child: Container(
-          width: 84,
-          height: 112,
-          decoration: BoxDecoration(
-            border: Border.all(color: Samipe.line),
-            borderRadius: BorderRadius.circular(Samipe.radiusMd),
-            color: Samipe.surface,
-          ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.cloud_download_outlined, color: Samipe.green700),
-            const SizedBox(height: 6),
-            Text('ARCHIVED', style: Samipe.label().copyWith(fontSize: 9)),
-            Text('Tap to restore', style: Samipe.data(size: 9, color: Samipe.muted)),
-          ]),
-        ),
-      );
+    onTap: _busy ? null : _restore,
+    child: Container(
+      width: 84,
+      height: 112,
+      decoration: BoxDecoration(
+        border: Border.all(color: Samipe.line),
+        borderRadius: BorderRadius.circular(Samipe.radiusMd),
+        color: Samipe.surface,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _busy
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.cloud_download_outlined, color: Samipe.green700),
+          const SizedBox(height: 6),
+          Text(context.l10n.archivedLabel, style: Samipe.label().copyWith(fontSize: 9)),
+          Text(context.l10n.tapToRestore, style: Samipe.data(size: 9, color: Samipe.muted)),
+        ],
+      ),
+    ),
+  );
 }

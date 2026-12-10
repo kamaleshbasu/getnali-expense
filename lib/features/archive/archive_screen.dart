@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:expenses/l10n/l10n.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,18 +45,20 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
       _Range.thisYear => (DateTime(now.year), DateTime(now.year, now.month, now.day + 1)),
       _Range.lastYear => (DateTime(now.year - 1), DateTime(now.year)),
       _Range.olderThanYear => (DateTime(2000), DateTime(now.year - 1, now.month, now.day)),
-      _Range.custom => _custom == null
-          ? (DateTime(now.year - 1), DateTime(now.year))
-          : (_custom!.start, _custom!.end.add(const Duration(days: 1))),
+      _Range.custom =>
+        _custom == null
+            ? (DateTime(now.year - 1), DateTime(now.year))
+            : (_custom!.start, _custom!.end.add(const Duration(days: 1))),
     };
   }
 
   Future<void> _load() async {
     final repo = ref.read(repoProvider);
     final (from, to) = _dates;
-    final onPhone = (await repo.withImagesBetween(from, to))
-        .where((r) => File(r.imagePath!).existsSync())
-        .toList();
+    final onPhone = (await repo.withImagesBetween(
+      from,
+      to,
+    )).where((r) => File(r.imagePath!).existsSync()).toList();
     final inCloud = await repo.archivedOffPhoneBetween(from, to);
     var bytes = 0;
     for (final r in onPhone) {
@@ -72,29 +76,29 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Archive ${_onPhone.length} images?'),
-        content: const Text(
-          'Each image is uploaded to your private cloud archive, then removed from this '
-          'phone once it is safely stored. Receipt details and totals stay on the phone. '
-          'You can restore images any time.',
-        ),
+        title: Text(context.l10n.archiveConfirmTitle(_onPhone.length)),
+        content: Text(context.l10n.archiveConfirmBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Archive')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.archive)),
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
+    final l10n = context.l10n;
     await _run('archive', (svc) async {
       final n = await svc.archive(_onPhone, onProgress: (p) => setState(() => _progress = p));
-      return 'Archived $n of ${_onPhone.length} images.';
+      return l10n.archivedNofM(n, _onPhone.length);
     });
   }
 
-  Future<void> _restore() => _run('restore', (svc) async {
-        final n = await svc.restore(_inCloud, onProgress: (p) => setState(() => _progress = p));
-        return 'Restored $n images to this phone.';
-      });
+  Future<void> _restore() {
+    final l10n = context.l10n;
+    return _run('restore', (svc) async {
+      final n = await svc.restore(_inCloud, onProgress: (p) => setState(() => _progress = p));
+      return l10n.restoredN(n);
+    });
+  }
 
   Future<void> _run(String action, Future<String> Function(ArchiveService) job) async {
     final svc = ref.read(archiveProvider);
@@ -123,130 +127,138 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final busy = _action != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cloud archive')),
+      appBar: AppBar(title: Text(context.l10n.cloudArchive)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Free up space on your phone', style: Samipe.display(26)),
+          Text(context.l10n.archiveHeadline, style: Samipe.display(26)),
           const SizedBox(height: 8),
-          const Text(
-            'Move receipt images for a period to private cloud storage. '
-            'Totals and items stay on the phone; images come back when you need them.',
-            style: TextStyle(color: Samipe.muted),
-          ),
+          Text(context.l10n.archiveIntro, style: const TextStyle(color: Samipe.muted)),
           if (!Env.hasSupabase || !signedIn)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 24),
-              child: StatusPill('Sign in to use the archive', tone: PillTone.clarification),
+              child: StatusPill(context.l10n.signInForArchive, tone: PillTone.clarification),
             )
           else
             entitled.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.only(top: 24),
-                child: LinearProgressIndicator(),
-              ),
+              loading: () =>
+                  const Padding(padding: EdgeInsets.only(top: 24), child: LinearProgressIndicator()),
               error: (e, _) => Text('$e'),
               data: (ok) => Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: Row(children: [
-                  StatusPill(ok ? 'Active' : 'Paid feature',
-                      tone: ok ? PillTone.approved : PillTone.awaiting),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      ok
-                          ? 'Your archive is active.'
-                          : "Archiving isn't active on this account yet. You can still restore "
-                              'anything you archived before.',
-                      style: const TextStyle(color: Samipe.muted, fontSize: 13),
+                child: Row(
+                  children: [
+                    StatusPill(
+                      ok ? context.l10n.active : context.l10n.paidFeature,
+                      tone: ok ? PillTone.approved : PillTone.awaiting,
                     ),
-                  ),
-                ]),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        ok ? context.l10n.archiveActive : context.l10n.archiveInactive,
+                        style: const TextStyle(color: Samipe.muted, fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           Section(
-            title: 'Period',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final (r, label) in const [
-                  (_Range.lastMonth, 'Last month'),
-                  (_Range.last3, 'Last 3 months'),
-                  (_Range.thisYear, 'This year'),
-                  (_Range.lastYear, 'Last year'),
-                  (_Range.olderThanYear, 'Older than a year'),
-                  (_Range.custom, 'Custom'),
-                ])
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _range == r,
-                    onSelected: busy
-                        ? null
-                        : (_) async {
-                            if (r == _Range.custom) {
-                              final picked = await showDateRangePicker(
-                                context: context,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
-                              if (picked == null) return;
-                              _custom = picked;
-                            }
-                            setState(() => _range = r);
-                            await _load();
-                          },
-                  ),
-              ]),
-              const SizedBox(height: 8),
-              Text('${f.format(from)} – ${f.format(to.subtract(const Duration(days: 1)))}',
-                  style: Samipe.data(color: Samipe.muted)),
-            ]),
+            title: context.l10n.period,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (r, label) in [
+                      (_Range.lastMonth, context.l10n.lastMonth),
+                      (_Range.last3, context.l10n.last3Months),
+                      (_Range.thisYear, context.l10n.thisYear),
+                      (_Range.lastYear, context.l10n.lastYear),
+                      (_Range.olderThanYear, context.l10n.olderThanYear),
+                      (_Range.custom, context.l10n.custom),
+                    ])
+                      ChoiceChip(
+                        label: Text(label),
+                        selected: _range == r,
+                        onSelected: busy
+                            ? null
+                            : (_) async {
+                                if (r == _Range.custom) {
+                                  final picked = await showDateRangePicker(
+                                    context: context,
+                                    firstDate: DateTime(2000),
+                                    lastDate: DateTime.now(),
+                                  );
+                                  if (picked == null) return;
+                                  _custom = picked;
+                                }
+                                setState(() => _range = r);
+                                await _load();
+                              },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.dateRange(f.format(from), f.format(to.subtract(const Duration(days: 1)))),
+                  style: Samipe.data(color: Samipe.muted),
+                ),
+              ],
+            ),
           ),
           Section(
-            title: 'On this phone',
+            title: context.l10n.onThisPhone,
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('${_onPhone.length} images · ${_mb(_bytes)}', style: Samipe.display(22)),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: busy || _onPhone.isEmpty || entitled.value != true ? null : _archive,
-                    icon: const Icon(Icons.cloud_upload_outlined),
-                    label: const Text('Archive and remove from phone'),
-                  ),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(context.l10n.imagesSize(_onPhone.length, _mb(_bytes)), style: Samipe.display(22)),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: busy || _onPhone.isEmpty || entitled.value != true ? null : _archive,
+                      icon: const Icon(Icons.cloud_upload_outlined),
+                      label: Text(context.l10n.archiveAndRemove),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           Section(
-            title: 'In the archive',
+            title: context.l10n.inTheArchive,
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('${_inCloud.length} images not on this phone', style: Samipe.display(22)),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: busy || _inCloud.isEmpty || !signedIn ? null : _restore,
-                    icon: const Icon(Icons.cloud_download_outlined),
-                    label: const Text('Restore to phone'),
-                  ),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(context.l10n.imagesNotOnPhone(_inCloud.length), style: Samipe.display(22)),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: busy || _inCloud.isEmpty || !signedIn ? null : _restore,
+                      icon: const Icon(Icons.cloud_download_outlined),
+                      label: Text(context.l10n.restoreToPhone),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           if (busy) ...[
             const SizedBox(height: 20),
             LinearProgressIndicator(
-              value: _progress == null || _progress!.total == 0
-                  ? null
-                  : _progress!.done / _progress!.total,
+              value: _progress == null || _progress!.total == 0 ? null : _progress!.done / _progress!.total,
             ),
             const SizedBox(height: 6),
             Text(
               _progress == null
-                  ? 'Starting…'
-                  : '${_progress!.done} of ${_progress!.total}',
+                  ? context.l10n.starting
+                  : context.l10n.nOfM(_progress!.done, _progress!.total),
               style: Samipe.data(color: Samipe.muted),
             ),
           ],

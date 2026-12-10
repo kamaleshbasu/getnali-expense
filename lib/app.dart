@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/env.dart';
+import 'l10n/l10n.dart';
 import 'core/theme.dart';
 import 'features/archive/archive_screen.dart';
 import 'features/auth/sign_in_screen.dart';
@@ -86,57 +89,71 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
   }
 
   GoRouter _buildRouter() => GoRouter(
-        initialLocation: '/dashboard',
-        refreshListenable: _refresh,
-        redirect: (context, state) {
-          final loc = state.matchedLocation;
-          final signedIn = !Env.hasSupabase ||
-              ref.read(currentUserProvider) != null ||
-              ref.read(localModeProvider);
-          if (!signedIn) return loc == '/sign-in' ? null : '/sign-in';
-          final onboarded = ref.read(sharedPrefsProvider).getBool('onboarded') ?? false;
-          if (!onboarded) return loc == '/welcome' ? null : '/welcome';
-          if (loc == '/sign-in' || loc == '/welcome') return '/dashboard';
-          return null;
-        },
-        routes: [
-          GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
-          GoRoute(
-            path: '/welcome',
-            builder: (_, _) => OnboardingScreen(onDone: () => _refresh.value++),
+    initialLocation: '/dashboard',
+    refreshListenable: _refresh,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      final signedIn =
+          !Env.hasSupabase || ref.read(currentUserProvider) != null || ref.read(localModeProvider);
+      if (!signedIn) return loc == '/sign-in' ? null : '/sign-in';
+      final onboarded = ref.read(sharedPrefsProvider).getBool('onboarded') ?? false;
+      if (!onboarded) return loc == '/welcome' ? null : '/welcome';
+      if (loc == '/sign-in' || loc == '/welcome') return '/dashboard';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: '/welcome',
+        builder: (_, _) => OnboardingScreen(onDone: () => _refresh.value++),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen())],
           ),
-          StatefulShellRoute.indexedStack(
-            builder: (_, _, shell) => HomeShell(shell: shell),
-            branches: [
-              StatefulShellBranch(routes: [
-                GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: '/receipts', builder: (_, _) => const ReceiptsListScreen()),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: '/sharing', builder: (_, _) => const SharingScreen()),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
-              ]),
-            ],
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/receipts', builder: (_, _) => const ReceiptsListScreen())],
           ),
-          GoRoute(
-            path: '/receipt/:id',
-            builder: (_, s) => ReceiptDetailScreen(id: s.pathParameters['id']!),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/sharing', builder: (_, _) => const SharingScreen())],
           ),
-          GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
-          GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
-          GoRoute(path: '/archive', builder: (_, _) => const ArchiveScreen()),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen())],
+          ),
         ],
-      );
+      ),
+      GoRoute(
+        path: '/receipt/:id',
+        builder: (_, s) => ReceiptDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
+      GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
+      GoRoute(path: '/archive', builder: (_, _) => const ArchiveScreen()),
+    ],
+  );
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-        title: 'nali expenses',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        routerConfig: _router,
-      );
+  Widget build(BuildContext context) {
+    final code = ref.watch(localeProvider);
+    return MaterialApp.router(
+      title: 'nali expenses',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      routerConfig: _router,
+      locale: code == null ? null : Locale(code),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      // Keep DateFormat and NumberFormat in step with the UI language.
+      builder: (context, child) {
+        Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
+        return child!;
+      },
+    );
+  }
 }
