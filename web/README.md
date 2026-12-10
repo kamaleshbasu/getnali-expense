@@ -16,10 +16,12 @@ Config: `NEXT_PUBLIC_APK_URL` (see `.env.example`). Default is
 **GitHub Release (default)**
 
 ```
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=config/env.json
 cp build/app/outputs/flutter-apk/app-release.apk nali-expenses.apk
 gh release create v1.0.0 nali-expenses.apk --title "nali expenses 1.0.0"
 ```
+
+`config/env.json` (copy of `config/env.example.json` with real Supabase values) is required; without it the APK runs local-only with no sign-in. If you ship via Shorebird, use `shorebird release android -- --dart-define-from-file=config/env.json` instead.
 
 Always upload the file as `nali-expenses.apk` so the `/releases/latest/download/` link keeps working.
 
