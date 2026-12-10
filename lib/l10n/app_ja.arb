@@ -252,5 +252,21 @@
   "accountHintHolded": "番号と名前（例: 62900000 Otros servicios）",
   "paymentAccount": "支払元の勘定科目",
   "taxType": "税区分",
-  "dateFormatLabel": "日付の形式"
+  "dateFormatLabel": "日付の形式",
+  "keySavedMasked": "保存済みのキー: {key}",
+  "keyWorks": "キーは有効です。",
+  "keyRejected": "{provider} がこのキーを拒否しました。確認してもう一度貼り付けてください。",
+  "keyUnchecked": "キーを保存しました。今は確認できませんでした。",
+  "testKey": "キーをテスト",
+  "choosePhotos": "写真またはスクリーンショットを選択",
+  "importFiles": "PDF またはファイルを読み込む",
+  "readingNofM": "{m}件中{n}件目を読み取り中…",
+  "readCount": "{count}件のレシートを読み取りました。",
+  "needCheckCount": "{count}件は確認が必要です。",
+  "failedCount": "{count}件は読み取れませんでした。",
+  "takeAnotherTitle": "もう1枚撮りますか？",
+  "takeAnotherBody": "次のレシートを追加するか、「完了」をタップして読み取りを開始します。",
+  "takeAnother": "もう1枚",
+  "done": "完了",
+  "sentCountTo": "{email} に{count}件送信しました。"
 }

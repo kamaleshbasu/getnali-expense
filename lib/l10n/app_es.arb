@@ -252,5 +252,21 @@
   "accountHintHolded": "Número y nombre, p. ej. 62900000 Otros servicios",
   "paymentAccount": "Cuenta de pago",
   "taxType": "Tipo de impuesto",
-  "dateFormatLabel": "Formato de fecha"
+  "dateFormatLabel": "Formato de fecha",
+  "keySavedMasked": "Clave guardada: {key}",
+  "keyWorks": "La clave funciona.",
+  "keyRejected": "{provider} rechazó esta clave. Revísala y pégala de nuevo.",
+  "keyUnchecked": "Clave guardada. No se pudo comprobar ahora.",
+  "testKey": "Probar clave",
+  "choosePhotos": "Elegir fotos o capturas",
+  "importFiles": "Importar PDF o archivos",
+  "readingNofM": "Leyendo {n} de {m}…",
+  "readCount": "{count, plural, =1{Se leyó 1 recibo.} other{Se leyeron {count} recibos.}}",
+  "needCheckCount": "{count} necesitan revisión.",
+  "failedCount": "{count} no se pudieron leer.",
+  "takeAnotherTitle": "¿Hacer otra foto?",
+  "takeAnotherBody": "Añade el siguiente recibo o pulsa Listo para empezar a leer.",
+  "takeAnother": "Hacer otra",
+  "done": "Listo",
+  "sentCountTo": "Se enviaron {count} a {email}."
 }

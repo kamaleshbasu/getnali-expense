@@ -56,7 +56,8 @@ Deno.serve(async (req) => {
         heading: "You're invited to add receipts",
         intro: `<b>${owner}</b> would like you to add receipts to their nali expenses account.`,
         bodyParagraphs: [
-          `Install the app and sign in with <b>${escapeHtml(invitee)}</b>. Then tap <i>Add receipt</i> and choose ${owner}'s receipts.`,
+          `Install the app and sign in with this address: <b>${escapeHtml(invitee)}</b>. Use this exact address, or the receipts won't reach ${owner}.`,
+          `Then tap <i>Add receipt</i> and choose ${owner}'s receipts.`,
         ],
         meta: [
           { label: "Invited by", value: user.email },

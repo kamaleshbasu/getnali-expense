@@ -252,5 +252,21 @@
   "accountHintHolded": "编号加名称，例如 62900000 Otros servicios",
   "paymentAccount": "付款账户",
   "taxType": "税种",
-  "dateFormatLabel": "日期格式"
+  "dateFormatLabel": "日期格式",
+  "keySavedMasked": "已保存的密钥：{key}",
+  "keyWorks": "密钥可用。",
+  "keyRejected": "{provider} 拒绝了此密钥。请检查后重新粘贴。",
+  "keyUnchecked": "密钥已保存，但暂时无法验证。",
+  "testKey": "测试密钥",
+  "choosePhotos": "选择照片或截图",
+  "importFiles": "导入 PDF 或文件",
+  "readingNofM": "正在识别第 {n}/{m} 个…",
+  "readCount": "已识别 {count} 张收据。",
+  "needCheckCount": "{count} 张需要核对。",
+  "failedCount": "{count} 个无法识别。",
+  "takeAnotherTitle": "再拍一张？",
+  "takeAnotherBody": "添加下一张收据，或点按“完成”开始识别。",
+  "takeAnother": "再拍一张",
+  "done": "完成",
+  "sentCountTo": "已向 {email} 发送 {count} 个。"
 }

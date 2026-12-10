@@ -16,12 +16,12 @@ class ExtractedItem {
   final String category;
 
   factory ExtractedItem.fromJson(Map<String, dynamic> j) => ExtractedItem(
-        name: (j['name'] ?? '').toString(),
-        quantity: _num(j['quantity'], 1),
-        unitPrice: _num(j['unit_price']),
-        amount: _num(j['amount']),
-        category: (j['category'] ?? '').toString(),
-      );
+    name: (j['name'] ?? '').toString(),
+    quantity: _num(j['quantity'], 1),
+    unitPrice: _num(j['unit_price']),
+    amount: _num(j['amount']),
+    category: (j['category'] ?? '').toString(),
+  );
 }
 
 class ExtractedTax {
@@ -31,16 +31,16 @@ class ExtractedTax {
   final double amount;
 
   factory ExtractedTax.fromJson(Map<String, dynamic> j) => ExtractedTax(
-        label: (j['label'] ?? 'Tax').toString(),
-        ratePercent: _num(j['rate_percent']),
-        amount: _num(j['amount']),
-      );
+    label: (j['label'] ?? 'Tax').toString(),
+    ratePercent: _num(j['rate_percent']),
+    amount: _num(j['amount']),
+  );
 }
 
 /// What the LLM returns for one receipt image or PDF.
 class ExtractedReceipt {
   ExtractedReceipt({
-    required this.isReceipt,
+    required this.kind,
     required this.merchant,
     required this.date,
     required this.currency,
@@ -57,7 +57,8 @@ class ExtractedReceipt {
     required this.rawJson,
   });
 
-  final bool isReceipt;
+  /// receipt, invoice, payment (a transfer or payment confirmation) or other.
+  final String kind;
   final String merchant;
   final DateTime? date;
   final String currency;
@@ -73,12 +74,34 @@ class ExtractedReceipt {
   final String notes;
   final String rawJson;
 
+  bool get isReceipt => kind != 'other';
+  bool get isPayment => kind == 'payment';
+
   double get taxTotal => taxes.fold(0, (s, t) => s + t.amount);
 
-  factory ExtractedReceipt.parse(String jsonText) {
+  /// Every receipt in a model response: `{"receipts": [...]}`. A bare receipt
+  /// object (older shape) is read as a list of one.
+  static List<ExtractedReceipt> parseAll(String jsonText) {
     final j = jsonDecode(jsonText) as Map<String, dynamic>;
+    final list = j['receipts'];
+    if (list is List) {
+      return [for (final e in list.whereType<Map<String, dynamic>>()) _fromMap(e, jsonEncode(e))];
+    }
+    return [_fromMap(j, jsonText)];
+  }
+
+  /// The first receipt in a response.
+  factory ExtractedReceipt.parse(String jsonText) {
+    final all = parseAll(jsonText);
+    if (all.isEmpty) throw const FormatException('No receipt in the response');
+    return all.first;
+  }
+
+  static ExtractedReceipt _fromMap(Map<String, dynamic> j, String jsonText) {
+    const kinds = {'receipt', 'invoice', 'payment', 'other'};
+    final k = (j['kind'] ?? '').toString().toLowerCase();
     return ExtractedReceipt(
-      isReceipt: j['is_receipt'] != false,
+      kind: kinds.contains(k) ? k : (j['is_receipt'] == false ? 'other' : 'receipt'),
       merchant: (j['merchant'] ?? '').toString().trim(),
       date: DateTime.tryParse((j['date'] ?? '').toString()),
       currency: (j['currency'] ?? '').toString().trim().toUpperCase(),
@@ -101,16 +124,25 @@ class ExtractedReceipt {
   }
 
   /// Problems a person should look at before trusting the numbers.
-  List<String> validate() {
+  /// [fallbackDate] is the photo's own date, used when none is printed.
+  List<String> validate({bool hasFallbackDate = false}) {
     final issues = <String>[];
-    if (!isReceipt) issues.add("This doesn't look like a receipt.");
+    if (!isReceipt) issues.add("This doesn't look like a receipt or payment.");
     if (total <= 0) issues.add('No total found.');
-    if (date == null) issues.add('No date found. Using today.');
+    if (date == null) {
+      issues.add(
+        hasFallbackDate
+            ? 'No date printed. Using the date the image was taken.'
+            : 'No date found. Using today.',
+      );
+    }
     if (currency.length != 3) issues.add('Currency unclear.');
     final itemsSum = items.fold<double>(0, (s, i) => s + i.amount);
     if (items.isNotEmpty && subtotal > 0 && !_close(itemsSum, subtotal)) {
-      issues.add("Items add up to ${itemsSum.toStringAsFixed(2)}, "
-          "but the subtotal says ${subtotal.toStringAsFixed(2)}.");
+      issues.add(
+        "Items add up to ${itemsSum.toStringAsFixed(2)}, "
+        "but the subtotal says ${subtotal.toStringAsFixed(2)}.",
+      );
     }
     final base = subtotal > 0 ? subtotal : itemsSum;
     if (base > 0 && total > 0) {
@@ -118,8 +150,10 @@ class ExtractedReceipt {
       // Tax-inclusive receipts (common outside the US) list tax inside the subtotal.
       final inclusive = base + tip - discount;
       if (!_close(computed, total) && !_close(inclusive, total)) {
-        issues.add("Subtotal, tax and tip don't add up to the total of "
-            "${total.toStringAsFixed(2)}.");
+        issues.add(
+          "Subtotal, tax and tip don't add up to the total of "
+          "${total.toStringAsFixed(2)}.",
+        );
       }
     }
     if (confidence < 0.6) issues.add('Low confidence reading. Check the details.');
@@ -140,17 +174,41 @@ double _num(Object? v, [double fallback = 0]) {
 
 /// JSON Schema shared by the Claude and OpenAI structured-output calls.
 /// Every property is required and objects are closed, as strict mode needs.
-Map<String, dynamic> receiptJsonSchema(List<String> categoryNames) {
+Map<String, dynamic> receiptJsonSchema(List<String> categoryNames) => {
+  'type': 'object',
+  'additionalProperties': false,
+  'required': ['receipts'],
+  'properties': {
+    'receipts': {'type': 'array', 'items': _oneReceiptSchema(categoryNames)},
+  },
+};
+
+Map<String, dynamic> _oneReceiptSchema(List<String> categoryNames) {
   final cat = {'type': 'string', 'enum': categoryNames};
   return {
     'type': 'object',
     'additionalProperties': false,
     'required': [
-      'is_receipt', 'merchant', 'date', 'currency', 'items', 'subtotal', 'taxes',
-      'tip', 'discount', 'total', 'payment_method', 'category', 'confidence', 'notes',
+      'kind',
+      'merchant',
+      'date',
+      'currency',
+      'items',
+      'subtotal',
+      'taxes',
+      'tip',
+      'discount',
+      'total',
+      'payment_method',
+      'category',
+      'confidence',
+      'notes',
     ],
     'properties': {
-      'is_receipt': {'type': 'boolean'},
+      'kind': {
+        'type': 'string',
+        'enum': ['receipt', 'invoice', 'payment', 'other'],
+      },
       'merchant': {'type': 'string'},
       'date': {'type': 'string', 'description': 'YYYY-MM-DD, or empty if unknown'},
       'currency': {'type': 'string', 'description': 'ISO 4217 code, e.g. USD'},
@@ -194,20 +252,30 @@ Map<String, dynamic> receiptJsonSchema(List<String> categoryNames) {
   };
 }
 
-String extractionPrompt({required List<String> categoryNames, required String baseCurrency}) => '''
-You read receipts and invoices and return their contents as JSON matching the schema.
+String extractionPrompt({required List<String> categoryNames, required String baseCurrency}) =>
+    '''
+You read receipts, invoices and payment confirmations and return them as JSON matching the schema.
 
-Rules:
-- One object for the whole document. If a PDF has several pages, they are one receipt.
-- items: every purchased line, in printed order. amount is the line total actually charged. Leave out tax, tip, subtotal and total lines.
-- taxes: each tax line printed (GST, VAT, sales tax, service charge counts as tax only if labelled tax). If tax is only stated as "included", still list it with its amount.
-- subtotal: printed subtotal; if none, the sum of items.
+What counts:
+- receipt: a till or online-order receipt.
+- invoice: a bill or invoice.
+- payment: a confirmation of money sent or paid, such as a bank transfer, PayNow, PayLah, Wise, card or e-wallet screenshot. These have no items. merchant is the recipient or payee, total is the amount sent or paid (not the balance), date is the transfer or payment date, payment_method is the account or card it was paid from.
+- other: anything else. Return one entry with kind "other" and zeros.
+
+How many:
+- Return one entry in "receipts" per separate receipt, invoice or payment. A photo can hold several receipts side by side, and a PDF can hold several receipts, one or more pages each.
+- Split only when there is a separate merchant, total or date. One invoice that runs over several pages is one entry.
+- Order the entries as they appear (top to bottom, left to right, page order).
+
+For each entry:
+- items: every purchased line, in printed order. amount is the line total actually charged. Leave out tax, tip, subtotal and total lines. Empty for payments.
+- taxes: each tax line printed (GST, VAT, sales tax; a service charge counts as tax only if labelled tax). If tax is only stated as "included", still list it with its amount.
+- subtotal: printed subtotal; if none, the sum of items. For payments, the same as total.
 - discount: receipt-level discounts as a positive number, 0 if none.
 - currency: ISO 4217 code from symbols, text or the merchant's country. If it cannot be told, use $baseCurrency.
-- date: purchase date as YYYY-MM-DD. Empty string if not printed.
-- category: the best fit from: ${categoryNames.join(', ')}. Give each item its own category too.
-- Use 0 or empty strings for anything not printed. Never invent items.
-- is_receipt: false if the image is not a receipt, bill or invoice.
-- confidence: how sure you are of the totals, 0 to 1. Lower it for blurry, cut-off or handwritten receipts.
+- date: as YYYY-MM-DD. Look for it anywhere, including small print near the top or a status line ("on 16 Nov 2026"). Empty string if not shown; do not guess.
+- category: the best fit from: ${categoryNames.join(', ')}. Give each item its own category too. Transfers to a person with no clear purpose go in the closest fit, or "Other" if listed.
+- Use 0 or empty strings for anything not shown. Never invent items or amounts.
+- confidence: how sure you are of the total, 0 to 1. Lower it for blurry, cut-off or handwritten images.
 - notes: one short sentence on anything unclear, or empty.
 ''';

@@ -1,4 +1,4 @@
-// Emails a 6-digit sign-in code without Supabase's mailer (and its rate cap).
+// Emails a sign-in code without Supabase's mailer (and its rate cap). Code length comes from Auth > Email OTP length (set to 6).
 // admin.generateLink mints the OTP without sending; we send it via Resend.
 // The app then calls auth.verifyOTP(email, token, type: email) as before.
 // Public endpoint (deploy with verify_jwt off); throttled per email and per IP.

@@ -9,6 +9,7 @@ import '../data/settings_store.dart';
 import '../domain/extracted_receipt.dart';
 import 'llm/anthropic_client.dart';
 import 'llm/deepseek_client.dart';
+import 'capture_date.dart';
 import 'llm/llm.dart';
 import 'llm/openai_client.dart';
 
@@ -40,14 +41,14 @@ class ExtractionService {
 
   static const maxPdfBytes = 20 * 1024 * 1024;
 
-  static ReceiptLlmClient _defaultClient(LlmProvider p, String key, String model) =>
-      switch (p) {
-        LlmProvider.anthropic => AnthropicClient(apiKey: key, model: model),
-        LlmProvider.openai => OpenAiClient(apiKey: key, model: model),
-        LlmProvider.deepseek => DeepSeekClient(apiKey: key, model: model),
-      };
+  static ReceiptLlmClient _defaultClient(LlmProvider p, String key, String model) => switch (p) {
+    LlmProvider.anthropic => AnthropicClient(apiKey: key, model: model),
+    LlmProvider.openai => OpenAiClient(apiKey: key, model: model),
+    LlmProvider.deepseek => DeepSeekClient(apiKey: key, model: model),
+  };
 
-  Future<ExtractedReceipt> extractOnly(ReceiptDocument doc) async {
+  /// Every receipt found in [doc]. Several receipts can share one photo or PDF.
+  Future<List<ExtractedReceipt>> extractOnly(ReceiptDocument doc) async {
     final s = settings();
     final provider = s.provider;
     if (!s.aiConsent.contains(provider)) throw MissingConsentException(provider);
@@ -62,30 +63,48 @@ class ExtractionService {
       systemPrompt: extractionPrompt(categoryNames: names, baseCurrency: s.baseCurrency),
       schema: receiptJsonSchema(names),
     );
-    return ExtractedReceipt.parse(json);
+    final all = ExtractedReceipt.parseAll(json);
+    // Drop "other" entries when real receipts were found next to them.
+    final real = all.where((x) => x.isReceipt).toList();
+    return real.isNotEmpty ? real : all.take(1).toList();
   }
 
-  /// Prepares, extracts and saves. Returns the new receipt id.
-  Future<String> process(
+  /// Prepares, extracts and saves. Returns the new receipt ids, one per
+  /// receipt found; they share the stored image or PDF.
+  ///
+  /// [fileName] and [lastModified] help date receipts that print no date.
+  Future<List<String>> process(
     Uint8List bytes,
     String mimeType, {
     ReceiptOrigin origin = const ReceiptOrigin(source: 'camera'),
+    String? fileName,
+    DateTime? lastModified,
   }) async {
+    // Read EXIF before prepare(), which re-encodes and drops it.
+    final fallback = captureDate(bytes: bytes, fileName: fileName, lastModified: lastModified);
     final doc = await prepare(bytes, mimeType);
-    final x = await extractOnly(doc);
+    final found = await extractOnly(doc);
     final s = settings();
     final path = await repo.storeFile(doc.bytes, doc.isPdf ? 'pdf' : _ext(doc.mimeType));
     final List<Category> cats = await repo.categories();
-    return repo.saveExtracted(
-      x: x,
-      baseCurrency: s.baseCurrency,
-      origin: origin,
-      categories: cats,
-      filePath: path,
-      mimeType: doc.mimeType,
-      provider: s.provider.name,
-      model: s.modelFor(s.provider),
-    );
+    final ids = <String>[];
+    for (var i = 0; i < found.length; i++) {
+      ids.add(
+        await repo.saveExtracted(
+          x: found[i],
+          baseCurrency: s.baseCurrency,
+          origin: i == 0 ? origin : origin.part(i + 1),
+          categories: cats,
+          filePath: path,
+          mimeType: doc.mimeType,
+          provider: s.provider.name,
+          model: s.modelFor(s.provider),
+          fallbackDate: fallback,
+          partNote: found.length > 1 ? 'Receipt ${i + 1} of ${found.length} in this file.' : null,
+        ),
+      );
+    }
+    return ids;
   }
 
   /// Shrinks images to at most 1600px on the long edge as JPEG.
@@ -107,11 +126,11 @@ class ExtractionService {
   }
 
   static String _ext(String mime) => switch (mime) {
-        'image/png' => 'png',
-        'image/webp' => 'webp',
-        'image/gif' => 'gif',
-        _ => 'jpg',
-      };
+    'image/png' => 'png',
+    'image/webp' => 'webp',
+    'image/gif' => 'gif',
+    _ => 'jpg',
+  };
 }
 
 Uint8List? _shrink(Uint8List bytes) {
@@ -123,8 +142,8 @@ Uint8List? _shrink(Uint8List bytes) {
   final resized = longEdge <= maxEdge
       ? oriented
       : oriented.width >= oriented.height
-          ? img.copyResize(oriented, width: maxEdge)
-          : img.copyResize(oriented, height: maxEdge);
+      ? img.copyResize(oriented, width: maxEdge)
+      : img.copyResize(oriented, height: maxEdge);
   return Uint8List.fromList(img.encodeJpg(resized, quality: 85));
 }
 

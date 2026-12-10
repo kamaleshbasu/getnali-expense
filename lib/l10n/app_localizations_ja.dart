@@ -863,4 +863,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dateFormatLabel => '日付の形式';
+
+  @override
+  String keySavedMasked(String key) {
+    return '保存済みのキー: $key';
+  }
+
+  @override
+  String get keyWorks => 'キーは有効です。';
+
+  @override
+  String keyRejected(String provider) {
+    return '$provider がこのキーを拒否しました。確認してもう一度貼り付けてください。';
+  }
+
+  @override
+  String get keyUnchecked => 'キーを保存しました。今は確認できませんでした。';
+
+  @override
+  String get testKey => 'キーをテスト';
+
+  @override
+  String get choosePhotos => '写真またはスクリーンショットを選択';
+
+  @override
+  String get importFiles => 'PDF またはファイルを読み込む';
+
+  @override
+  String readingNofM(int n, int m) {
+    return '$m件中$n件目を読み取り中…';
+  }
+
+  @override
+  String readCount(int count) {
+    return '$count件のレシートを読み取りました。';
+  }
+
+  @override
+  String needCheckCount(int count) {
+    return '$count件は確認が必要です。';
+  }
+
+  @override
+  String failedCount(int count) {
+    return '$count件は読み取れませんでした。';
+  }
+
+  @override
+  String get takeAnotherTitle => 'もう1枚撮りますか？';
+
+  @override
+  String get takeAnotherBody => '次のレシートを追加するか、「完了」をタップして読み取りを開始します。';
+
+  @override
+  String get takeAnother => 'もう1枚';
+
+  @override
+  String get done => '完了';
+
+  @override
+  String sentCountTo(int count, String email) {
+    return '$email に$count件送信しました。';
+  }
 }

@@ -898,4 +898,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateFormatLabel => 'Date format';
+
+  @override
+  String keySavedMasked(String key) {
+    return 'Saved key: $key';
+  }
+
+  @override
+  String get keyWorks => 'Key works.';
+
+  @override
+  String keyRejected(String provider) {
+    return '$provider rejected this key. Check it and paste it again.';
+  }
+
+  @override
+  String get keyUnchecked => 'Key saved. Couldn\'t check it right now.';
+
+  @override
+  String get testKey => 'Test key';
+
+  @override
+  String get choosePhotos => 'Choose photos or screenshots';
+
+  @override
+  String get importFiles => 'Import PDFs or files';
+
+  @override
+  String readingNofM(int n, int m) {
+    return 'Reading $n of $m…';
+  }
+
+  @override
+  String readCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Read $count receipts.',
+      one: 'Read 1 receipt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needCheckCount(int count) {
+    return '$count need a check.';
+  }
+
+  @override
+  String failedCount(int count) {
+    return '$count couldn\'t be read.';
+  }
+
+  @override
+  String get takeAnotherTitle => 'Take another photo?';
+
+  @override
+  String get takeAnotherBody =>
+      'Add the next receipt, or tap Done to start reading.';
+
+  @override
+  String get takeAnother => 'Take another';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String sentCountTo(int count, String email) {
+    return 'Sent $count to $email.';
+  }
 }

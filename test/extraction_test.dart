@@ -59,7 +59,7 @@ void main() {
         ..['is_receipt'] = false
         ..['date'] = '';
       final issues = ExtractedReceipt.parse(jsonEncode(m)).validate();
-      expect(issues, contains("This doesn't look like a receipt."));
+      expect(issues, contains("This doesn't look like a receipt or payment."));
       expect(issues, contains('No date found. Using today.'));
     });
   });
@@ -173,3 +173,4 @@ void main() {
     });
   });
 }
+
