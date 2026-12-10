@@ -1,0 +1,134 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/env.dart';
+import 'core/theme.dart';
+import 'features/auth/sign_in_screen.dart';
+import 'features/dashboard/dashboard_screen.dart';
+import 'features/export/export_screen.dart';
+import 'features/home/home_shell.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/receipts/receipt_detail_screen.dart';
+import 'features/receipts/receipts_list_screen.dart';
+import 'features/review/sharing_screen.dart';
+import 'features/settings/categories_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'providers.dart';
+import 'services/fx_service.dart';
+import 'services/sync_service.dart';
+
+class ExpensesApp extends ConsumerStatefulWidget {
+  const ExpensesApp({super.key});
+  @override
+  ConsumerState<ExpensesApp> createState() => _ExpensesAppState();
+}
+
+class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingObserver {
+  late final GoRouter _router = _buildRouter();
+  Timer? _fxTimer;
+  final _refresh = ValueNotifier(0);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _fxTimer = Timer.periodic(FxService.refreshEvery, (_) => _refreshFx());
+    _refreshFx();
+    ref.listenManual(authStateProvider, (_, next) {
+      _refresh.value++;
+      if (next.value?.session != null) _afterSignIn();
+    });
+    if (ref.read(currentUserProvider) != null) _afterSignIn();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _fxTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshFx();
+      _syncShared();
+    }
+  }
+
+  Future<void> _refreshFx() async {
+    if (await ref.read(fxProvider).refreshIfStale()) {
+      ref.read(fxVersionProvider.notifier).bump();
+    }
+  }
+
+  Future<void> _afterSignIn() async {
+    try {
+      await ref.read(collabProvider)?.claimInvites();
+    } catch (_) {}
+    ref.invalidate(sharedWithMeProvider);
+    _syncShared();
+  }
+
+  Future<void> _syncShared() async {
+    final sync = ref.read(syncProvider);
+    if (sync == null) return;
+    final r = await sync.importPending().catchError((_) => SyncResult());
+    if (r.imported > 0) ref.invalidate(submissionsProvider);
+  }
+
+  GoRouter _buildRouter() => GoRouter(
+        initialLocation: '/dashboard',
+        refreshListenable: _refresh,
+        redirect: (context, state) {
+          final loc = state.matchedLocation;
+          final signedIn = !Env.hasSupabase || ref.read(currentUserProvider) != null;
+          if (!signedIn) return loc == '/sign-in' ? null : '/sign-in';
+          final onboarded = ref.read(sharedPrefsProvider).getBool('onboarded') ?? false;
+          if (!onboarded) return loc == '/welcome' ? null : '/welcome';
+          if (loc == '/sign-in' || loc == '/welcome') return '/dashboard';
+          return null;
+        },
+        routes: [
+          GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+          GoRoute(
+            path: '/welcome',
+            builder: (_, _) => OnboardingScreen(onDone: () => _refresh.value++),
+          ),
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => HomeShell(shell: shell),
+            branches: [
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/receipts', builder: (_, _) => const ReceiptsListScreen()),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/sharing', builder: (_, _) => const SharingScreen()),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+              ]),
+            ],
+          ),
+          GoRoute(
+            path: '/receipt/:id',
+            builder: (_, s) => ReceiptDetailScreen(id: s.pathParameters['id']!),
+          ),
+          GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
+          GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+        title: 'nali expenses',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        routerConfig: _router,
+      );
+}

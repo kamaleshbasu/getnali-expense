@@ -1,0 +1,46 @@
+# Pushes a Dart-only code change to installed apps, without a store review.
+name: Shorebird patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: android, ios or both
+        required: true
+        default: both
+        type: choice
+        options: [android, ios, both]
+      release_version:
+        description: Release to patch (e.g. 1.0.0+1), or "latest"
+        required: true
+        default: latest
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  patch:
+    strategy:
+      matrix:
+        platform: [android, ios]
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    steps:
+      - name: Skip unselected platform
+        if: inputs.platform != 'both' && inputs.platform != matrix.platform
+        run: echo "skipping ${{ matrix.platform }}"
+      - uses: actions/checkout@v4
+        if: inputs.platform == 'both' || inputs.platform == matrix.platform
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android' && (inputs.platform == 'both' || inputs.platform == 'android')
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: shorebirdtech/setup-shorebird@v1
+        if: inputs.platform == 'both' || inputs.platform == matrix.platform
+        with:
+          cache: true
+      - name: Patch
+        if: inputs.platform == 'both' || inputs.platform == matrix.platform
+        run: |
+          echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}","APP_LINK":"${{ vars.APP_LINK || 'https://getnali.com/expenses' }}"}' > config/env.json
+          shorebird patch ${{ matrix.platform }} --release-version=${{ inputs.release_version }} -- --dart-define-from-file=config/env.json

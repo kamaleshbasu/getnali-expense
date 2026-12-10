@@ -1,0 +1,165 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'core/env.dart';
+import 'data/db.dart';
+import 'data/receipt_repository.dart';
+import 'data/settings_store.dart';
+import 'services/collab_service.dart';
+import 'services/export/export_service.dart';
+import 'services/extraction_service.dart';
+import 'services/fx_service.dart';
+import 'services/llm/llm.dart';
+import 'services/sync_service.dart';
+
+/// Overridden in main() once SharedPreferences is loaded.
+final sharedPrefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
+
+final dbProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase();
+  ref.onDispose(db.close);
+  return db;
+});
+
+final settingsStoreProvider =
+    Provider<SettingsStore>((ref) => SettingsStore(ref.watch(sharedPrefsProvider)));
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.watch(settingsStoreProvider).load();
+
+  Future<void> update(AppSettings Function(AppSettings) change) async {
+    state = change(state);
+    await ref.read(settingsStoreProvider).save(state);
+  }
+
+  Future<void> setProvider(LlmProvider p) => update((s) => s.copyWith(provider: p));
+  Future<void> setBaseCurrency(String c) => update((s) => s.copyWith(baseCurrency: c));
+  Future<void> setExportEmail(String e) => update((s) => s.copyWith(exportEmail: e));
+  Future<void> setModel(LlmProvider p, String m) =>
+      update((s) => s.copyWith(models: {...s.models, p: m}));
+  Future<void> setConsent(LlmProvider p, bool v) => update((s) => s.copyWith(
+        aiConsent: v ? {...s.aiConsent, p} : ({...s.aiConsent}..remove(p)),
+      ));
+}
+
+final settingsProvider =
+    NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+
+final repoProvider = Provider<ReceiptRepository>((ref) => ReceiptRepository(ref.watch(dbProvider)));
+
+/// Overridden in main() after the cache is loaded.
+final fxProvider = Provider<FxService>((ref) => throw UnimplementedError());
+
+/// Bumped whenever new exchange rates arrive so totals recompute.
+class FxVersion extends Notifier<int> {
+  @override
+  int build() => 0;
+  void bump() => state++;
+}
+
+final fxVersionProvider = NotifierProvider<FxVersion, int>(FxVersion.new);
+
+final supabaseProvider =
+    Provider<SupabaseClient?>((ref) => Env.hasSupabase ? Supabase.instance.client : null);
+
+final authStateProvider = StreamProvider<AuthState?>((ref) {
+  final sb = ref.watch(supabaseProvider);
+  if (sb == null) return Stream.value(null);
+  return sb.auth.onAuthStateChange;
+});
+
+final currentUserProvider = Provider<User?>((ref) {
+  ref.watch(authStateProvider);
+  return ref.watch(supabaseProvider)?.auth.currentUser;
+});
+
+final collabProvider = Provider<CollabService?>((ref) {
+  final sb = ref.watch(supabaseProvider);
+  final user = ref.watch(currentUserProvider);
+  return sb == null || user == null ? null : CollabService(sb);
+});
+
+final extractionProvider = Provider<ExtractionService>((ref) => ExtractionService(
+      repo: ref.watch(repoProvider),
+      settingsStore: ref.watch(settingsStoreProvider),
+      settings: () => ref.read(settingsProvider),
+    ));
+
+final syncProvider = Provider<SyncService?>((ref) {
+  final collab = ref.watch(collabProvider);
+  if (collab == null) return null;
+  return SyncService(
+    collab: collab,
+    repo: ref.watch(repoProvider),
+    extraction: ref.watch(extractionProvider),
+  );
+});
+
+final exportProvider = Provider<ExportService>((ref) => ExportService(
+      repo: ref.watch(repoProvider),
+      fx: ref.watch(fxProvider),
+      collab: ref.watch(collabProvider),
+    ));
+
+final categoriesProvider =
+    StreamProvider<List<Category>>((ref) => ref.watch(repoProvider).watchCategories());
+
+final categoryMapProvider = Provider<Map<String, Category>>((ref) {
+  final cats = ref.watch(categoriesProvider).value ?? const [];
+  return {for (final c in cats) c.id: c};
+});
+
+class SelectedMonth extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month);
+  }
+
+  void previous() => state = DateTime(state.year, state.month - 1);
+  void next() => state = DateTime(state.year, state.month + 1);
+}
+
+final selectedMonthProvider = NotifierProvider<SelectedMonth, DateTime>(SelectedMonth.new);
+
+final monthReceiptsProvider = StreamProvider<List<Receipt>>((ref) {
+  final m = ref.watch(selectedMonthProvider);
+  return ref.watch(repoProvider).watchReceipts(from: m, to: DateTime(m.year, m.month + 1));
+});
+
+/// Last six months up to the selected month, for the trend chart.
+final trendReceiptsProvider = StreamProvider<List<Receipt>>((ref) {
+  final m = ref.watch(selectedMonthProvider);
+  return ref
+      .watch(repoProvider)
+      .watchReceipts(from: DateTime(m.year, m.month - 5), to: DateTime(m.year, m.month + 1));
+});
+
+final allReceiptsProvider = StreamProvider<List<Receipt>>(
+    (ref) => ref.watch(repoProvider).watchReceipts(includeRejected: true));
+
+final myLedgerProvider = FutureProvider((ref) async {
+  final c = ref.watch(collabProvider);
+  return c?.myLedger();
+});
+
+final membersProvider = FutureProvider<List<Member>>((ref) async {
+  final c = ref.watch(collabProvider);
+  final ledger = await ref.watch(myLedgerProvider.future);
+  if (c == null || ledger == null) return const [];
+  return c.members(ledger.id);
+});
+
+final submissionsProvider = FutureProvider<List<Submission>>((ref) async {
+  final c = ref.watch(collabProvider);
+  final ledger = await ref.watch(myLedgerProvider.future);
+  if (c == null || ledger == null) return const [];
+  return c.submissionsFor(ledger.id);
+});
+
+final sharedWithMeProvider = FutureProvider<List<Ledger>>((ref) async {
+  final c = ref.watch(collabProvider);
+  return c == null ? const [] : c.sharedWithMe();
+});

@@ -1,0 +1,44 @@
+# Creates a Shorebird release (a full store build that can later receive patches).
+# Upload the resulting .aab / .ipa to the stores yourself, or add a store step later.
+name: Shorebird release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: android or ios
+        required: true
+        default: android
+        type: choice
+        options: [android, ios]
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  release:
+    runs-on: ${{ inputs.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require shorebird.yaml
+        run: test -f shorebird.yaml || (echo "Run 'shorebird init' locally and commit shorebird.yaml first." && exit 1)
+      - uses: actions/setup-java@v4
+        if: inputs.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+      - name: Write build config
+        run: |
+          echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}","APP_LINK":"${{ vars.APP_LINK || 'https://getnali.com/expenses' }}"}' > config/env.json
+      - name: Release
+        run: shorebird release ${{ inputs.platform }} -- --dart-define-from-file=config/env.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ inputs.platform }}
+          path: |
+            build/app/outputs/bundle/release/*.aab
+            build/ios/ipa/*.ipa
+          if-no-files-found: warn
