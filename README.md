@@ -9,7 +9,7 @@ Flutter app (iOS + Android) that reads receipts with the user's own Claude or Op
 - **Store:** on-device SQLite (drift). Receipts never leave the phone except to the chosen AI provider, after explicit consent.
 - **Currencies:** each receipt keeps its own currency. The dashboard shows a subtotal per currency plus a total in the user's base currency, using rates from [ExchangeRate-API's open endpoint](https://www.exchangerate-api.com/docs/free) (no key; refreshed at most hourly; attribution shown in-app).
 - **Dashboard:** month picker, spend and tax tiles, per-currency subtotals, category donut, 6-month trend, top merchants.
-- **Export:** .xlsx (Receipts, Items, By month, By category). Share sheet (Google Drive, Files, Mail…) or email via Resend.
+- **Export:** .xlsx (Receipts, Items, By month, By category). Sent through the OS share sheet: any mail app (Gmail, Proton, Zoho, Apple Mail), Google Drive, Files, chat apps.
 - **Sharing:** invite people by email. Their uploads go to Supabase Storage, tagged with who uploaded them. The owner's app reads them with the owner's key. Per-invitee default: accept or reject automatically; the owner can override any receipt.
 - **Code push:** Shorebird release and patch workflows.
 
@@ -24,7 +24,7 @@ lib/
   features/    screens
 supabase/
   migrations/  schema, RLS, triggers, storage bucket
-  functions/   send-invite, email-export, delete-account
+  functions/   send-invite, delete-account
 .github/workflows/  ci.yml, shorebird-release.yml, shorebird-patch.yml
 ```
 
@@ -37,12 +37,12 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run --dart-define-from-file=config/env.json
 ```
 
-Without `config/env.json` the app runs local-only (no sign-in, no sharing, no email export).
+Without `config/env.json` the app runs local-only (no sign-in, no invites).
 
 ## Supabase setup
 
 1. Apply `supabase/migrations/*.sql`.
-2. Deploy the three functions in `supabase/functions/` (JWT verification on).
+2. Deploy the two functions in `supabase/functions/` (JWT verification on).
 3. Edge function secrets: `RESEND_API_KEY`, `RESEND_FROM` (e.g. `nali expenses <no-reply@getnali.com>`, domain verified in Resend), `APP_LINK`.
 4. Auth → Email: enable email OTP. In the **Magic Link** email template, include `{{ .Token }}` so users get a 6-digit code.
 5. Auth → Rate limits / SMTP: point Supabase Auth's SMTP at Resend so sign-in emails aren't capped by the default sender.

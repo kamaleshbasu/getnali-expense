@@ -17,16 +17,7 @@ class ExportScreen extends ConsumerStatefulWidget {
 class _ExportScreenState extends ConsumerState<ExportScreen> {
   _Range _range = _Range.thisMonth;
   DateTimeRange? _custom;
-  late final TextEditingController _email;
   bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _email = TextEditingController(
-      text: ref.read(settingsProvider).exportEmail ?? ref.read(currentUserProvider)?.email ?? '',
-    );
-  }
 
   /// [from, to) as local dates.
   (DateTime, DateTime) get _dates {
@@ -60,24 +51,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         await svc.share(file);
       });
 
-  Future<void> _sendEmail() => _run(() async {
-        final to = _email.text.trim();
-        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(to)) {
-          throw Exception('Enter a valid email address.');
-        }
-        await ref.read(settingsProvider.notifier).setExportEmail(to);
-        final (from, to2) = _dates;
-        final svc = ref.read(exportProvider);
-        final file = await svc.build(from, to2, ref.read(settingsProvider).baseCurrency);
-        await svc.email(file, to);
-        if (mounted) showSnack(context, 'Sent ${file.filename} to $to.');
-      });
-
   @override
   Widget build(BuildContext context) {
     final (from, to) = _dates;
     final f = DateFormat.yMMMd();
-    final signedIn = ref.watch(collabProvider) != null;
     return Scaffold(
       appBar: AppBar(title: const Text('Export')),
       body: ListView(
@@ -120,34 +97,18 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             style: TextStyle(color: Samipe.muted, fontSize: 13),
           ),
           Section(
-            title: 'Share',
+            title: 'Send',
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 onPressed: _busy ? null : _share,
                 icon: const Icon(Icons.ios_share),
-                label: const Text('Share or save to Drive'),
+                label: const Text('Export and share'),
               ),
               const SizedBox(height: 6),
               const Text(
-                'Opens the share sheet: Google Drive, Files, Mail, WhatsApp and more.',
+                'Opens the share sheet. Pick any mail app (Gmail, Proton, Zoho, Mail), '
+                'Google Drive, Files, or a chat app.',
                 style: TextStyle(color: Samipe.muted, fontSize: 13),
-              ),
-            ]),
-          ),
-          Section(
-            title: 'Email',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(
-                controller: _email,
-                enabled: signedIn,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Send to'),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: _busy || !signedIn ? null : _sendEmail,
-                icon: const Icon(Icons.mail_outline),
-                label: const Text('Email the spreadsheet'),
               ),
             ]),
           ),

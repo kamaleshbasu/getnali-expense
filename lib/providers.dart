@@ -36,7 +36,6 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setProvider(LlmProvider p) => update((s) => s.copyWith(provider: p));
   Future<void> setBaseCurrency(String c) => update((s) => s.copyWith(baseCurrency: c));
-  Future<void> setExportEmail(String e) => update((s) => s.copyWith(exportEmail: e));
   Future<void> setModel(LlmProvider p, String m) =>
       update((s) => s.copyWith(models: {...s.models, p: m}));
   Future<void> setConsent(LlmProvider p, bool v) => update((s) => s.copyWith(
@@ -100,7 +99,6 @@ final syncProvider = Provider<SyncService?>((ref) {
 final exportProvider = Provider<ExportService>((ref) => ExportService(
       repo: ref.watch(repoProvider),
       fx: ref.watch(fxProvider),
-      collab: ref.watch(collabProvider),
     ));
 
 final categoriesProvider =

@@ -196,24 +196,6 @@ class CollabService {
       .update({'imported_at': DateTime.now().toUtc().toIso8601String()})
       .eq('id', id);
 
-  /// Sends an .xlsx to an email address (edge function `email-export`).
-  Future<void> emailExport({
-    required String to,
-    required String filename,
-    required String base64File,
-    required String summary,
-  }) async {
-    final res = await _sb.functions.invoke('email-export', body: {
-      'to': to,
-      'filename': filename,
-      'content': base64File,
-      'summary': summary,
-    });
-    if (res.status != 200) {
-      throw Exception((res.data is Map ? res.data['error'] : null) ?? 'Email failed.');
-    }
-  }
-
   Future<void> deleteAccount() async {
     final res = await _sb.functions.invoke('delete-account');
     if (res.status != 200) throw Exception('Could not delete the account.');
