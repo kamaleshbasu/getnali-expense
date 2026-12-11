@@ -75,6 +75,7 @@ class SettingsScreen extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.ios_share),
                     title: Text(context.l10n.exportToExcel),
+                    subtitle: Text(context.l10n.exportSub),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/export'),
                   ),
@@ -97,7 +98,10 @@ class SettingsScreen extends ConsumerWidget {
                   leading: const Icon(Icons.login),
                   title: Text(context.l10n.signInTitle),
                   subtitle: Text(context.l10n.localModeNote),
-                  onTap: () => ref.read(localModeProvider.notifier).set(false),
+                  onTap: () async {
+                    await ref.read(localModeProvider.notifier).set(false);
+                    if (context.mounted) context.go('/sign-in');
+                  },
                 ),
               ),
             ),
@@ -121,7 +125,10 @@ class SettingsScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.logout),
                       title: Text(context.l10n.signOut),
-                      onTap: () => ref.read(supabaseProvider)?.auth.signOut(),
+                      onTap: () async {
+                        await ref.read(supabaseProvider)?.auth.signOut();
+                        if (context.mounted) context.go('/sign-in');
+                      },
                     ),
                     ListTile(
                       leading: const Icon(Icons.delete_forever_outlined, color: Samipe.red),

@@ -280,7 +280,20 @@ class _TrendChart extends StatelessWidget {
           height: 180,
           child: BarChart(
             BarChartData(
-              maxY: maxY == 0 ? 1 : maxY * 1.15,
+              // Headroom above the tallest bar so its value label fits.
+              maxY: maxY == 0 ? 1 : maxY * 1.3,
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  fitInsideHorizontally: true,
+                  fitInsideVertically: true,
+                  tooltipMargin: 6,
+                  getTooltipColor: (_) => Samipe.green900,
+                  getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
+                    formatMoney(rod.toY, currency),
+                    Samipe.data(size: 12, color: Colors.white),
+                  ),
+                ),
+              ),
               gridData: FlGridData(
                 drawVerticalLine: false,
                 getDrawingHorizontalLine: (_) => const FlLine(color: Samipe.line, strokeWidth: 1),
@@ -293,7 +306,10 @@ class _TrendChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 48,
-                    getTitlesWidget: (v, meta) => SideTitleWidget(
+                    // Skip the odd top value (the headroom), keep the round steps.
+                    getTitlesWidget: (v, meta) => v == meta.max && v != 0
+                        ? const SizedBox.shrink()
+                        : SideTitleWidget(
                       meta: meta,
                       child: Text(
                         formatMoney(v, currency, compact: true),

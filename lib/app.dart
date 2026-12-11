@@ -51,6 +51,7 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
       }
     });
     ref.listenManual(localModeProvider, (_, _) => _refresh.value++);
+    ref.listenManual(settingsProvider.select((s) => s.baseCurrency), (_, _) => _refreshFx());
     if (ref.read(currentUserProvider) != null) _afterSignIn();
   }
 
@@ -70,9 +71,13 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
   }
 
   Future<void> _refreshFx() async {
-    if (await ref.read(fxProvider).refreshIfStale()) {
-      ref.read(fxVersionProvider.notifier).bump();
-    }
+    final fx = ref.read(fxProvider);
+    final fresh = await fx.refreshIfStale();
+    // Freeze a rate onto receipts that don't have one (older receipts,
+    // edited currencies, a new base currency) so totals stop drifting.
+    final base = ref.read(settingsProvider).baseCurrency;
+    final frozen = await ref.read(repoProvider).freezeRates(base, fx.convert).catchError((_) => 0);
+    if (fresh || frozen > 0) ref.read(fxVersionProvider.notifier).bump();
   }
 
   Future<void> _afterSignIn() async {
@@ -86,8 +91,9 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
   Future<void> _syncShared() async {
     final sync = ref.read(syncProvider);
     if (sync == null) return;
-    final r = await sync.importPending().catchError((_) => SyncResult());
-    if (r.imported > 0) ref.invalidate(submissionsProvider);
+    await sync.importPending().catchError((_) => SyncResult());
+    // Always refresh, so new receipts waiting for approval show on the badge.
+    ref.invalidate(submissionsProvider);
   }
 
   GoRouter _buildRouter() => GoRouter(
@@ -95,8 +101,13 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
     refreshListenable: _refresh,
     redirect: (context, state) {
       final loc = state.matchedLocation;
+      // Read the session straight from Supabase: a derived provider can lag one
+      // frame behind the auth event, which left people on the sign-in screen
+      // after a code that had in fact worked.
       final signedIn =
-          !Env.hasSupabase || ref.read(currentUserProvider) != null || ref.read(localModeProvider);
+          !Env.hasSupabase ||
+          ref.read(supabaseProvider)?.auth.currentUser != null ||
+          ref.read(localModeProvider);
       if (!signedIn) return loc == '/sign-in' ? null : '/sign-in';
       final onboarded = ref.read(sharedPrefsProvider).getBool('onboarded') ?? false;
       if (!onboarded) return loc == '/welcome' ? null : '/welcome';

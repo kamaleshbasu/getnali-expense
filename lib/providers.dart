@@ -113,6 +113,7 @@ final extractionProvider = Provider<ExtractionService>(
     repo: ref.watch(repoProvider),
     settingsStore: ref.watch(settingsStoreProvider),
     settings: () => ref.read(settingsProvider),
+    convert: ref.watch(fxProvider).convert,
   ),
 );
 
@@ -185,6 +186,11 @@ final submissionsProvider = FutureProvider<List<Submission>>((ref) async {
   if (c == null || ledger == null) return const [];
   return c.submissionsFor(ledger.id);
 });
+
+/// Shared receipts waiting for the owner's approval (badge on Sharing).
+final pendingApprovalCountProvider = Provider<int>(
+  (ref) => (ref.watch(submissionsProvider).value ?? const []).where((s) => s.isPending).length,
+);
 
 final sharedWithMeProvider = FutureProvider<List<Ledger>>((ref) async {
   final c = ref.watch(collabProvider);

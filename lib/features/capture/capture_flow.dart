@@ -67,9 +67,9 @@ Future<List<_Picked>> _pick(BuildContext context, _Source s) async {
       while (true) {
         final x = await picker.pickImage(
           source: ImageSource.camera,
-          maxWidth: 2000,
-          maxHeight: 2000,
-          imageQuality: 90,
+          // Full camera resolution; prepare() sizes it for the AI. A 2000px cap
+          // here made small print on long receipts unreadable.
+          imageQuality: 95,
           requestFullMetadata: false,
         );
         if (x == null) break;
@@ -91,7 +91,7 @@ Future<List<_Picked>> _pick(BuildContext context, _Source s) async {
       }
       return out;
     case _Source.library:
-      final xs = await picker.pickMultiImage(maxWidth: 2000, maxHeight: 2000, imageQuality: 90);
+      final xs = await picker.pickMultiImage(imageQuality: 95);
       return [for (final x in xs) ?await _x(x, 'library')];
     case _Source.file:
       final files = await FilePicker.pickFiles(

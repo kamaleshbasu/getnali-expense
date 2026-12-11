@@ -76,6 +76,7 @@ class SyncService {
       await repo.setStatusForSubmission(s.id, accept ? 'accepted' : 'rejected');
     } else if (accept) {
       await importOne(s);
+      await repo.setStatusForSubmission(s.id, 'accepted'); // stamps decidedAt
     }
   }
 }

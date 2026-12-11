@@ -46,8 +46,8 @@ SpendSummary summarise(
     sub.tax += r.taxTotal;
     sub.count++;
 
-    final total = convertWith(perUsd, r.total, r.currency, baseCurrency);
-    final tax = convertWith(perUsd, r.taxTotal, r.currency, baseCurrency);
+    final total = receiptToBase(r, r.total, baseCurrency, perUsd);
+    final tax = receiptToBase(r, r.taxTotal, baseCurrency, perUsd);
     if (total == null || tax == null) {
       s.unconverted.add(r.currency);
       continue;
@@ -78,7 +78,7 @@ List<MapEntry<DateTime, double>> monthlyTrend(
     if (r.status != 'accepted') continue;
     final key = DateTime(r.purchaseDate.year, r.purchaseDate.month);
     if (!buckets.containsKey(key)) continue;
-    final v = convertWith(perUsd, r.total, r.currency, baseCurrency);
+    final v = receiptToBase(r, r.total, baseCurrency, perUsd);
     if (v != null) buckets[key] = buckets[key]! + v;
   }
   return buckets.entries.toList();

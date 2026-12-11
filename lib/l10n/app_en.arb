@@ -372,7 +372,7 @@
   "removeAccess": "Remove access",
   "autoAccept": "Accept their receipts automatically",
   "autoAcceptOn": "New receipts count towards your totals.",
-  "autoAcceptOff": "New receipts are rejected until you accept them.",
+  "autoAcceptOff": "Each new receipt waits for your approval. We'll email you when one arrives.",
   "noInvites": "No invites yet",
   "noInvitesBody": "When someone invites you to add receipts, their account shows up here. Use Add receipt and pick it under \"Add to\".",
   "canAddFor": "You can add receipts for",
@@ -397,7 +397,7 @@
   "refresh": "Refresh",
   "data": "Data",
   "categories": "Categories",
-  "exportToExcel": "Export to Excel",
+  "exportToExcel": "Export",
   "cloudArchive": "Cloud archive",
   "cloudArchiveSub": "Move old receipt images off your phone",
   "account": "Account",
@@ -617,5 +617,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exportSub": "Excel, Xero, QuickBooks and other accounting apps",
+  "needsApproval": "Needs your approval",
+  "pdfPreviewNote": "This is a PDF. Approve it to read it, then open it from Receipts.",
+  "peopleOwnAccount": "Everyone has their own account. People you invite add receipts to your account only; they can't see your receipts or invite anyone into it. If they invite someone, that person adds receipts to their account, not yours.",
+  "history": "History",
+  "historyEntered": "Entered",
+  "historyApproved": "Approved",
+  "historyRejected": "Rejected",
+  "historyEdited": "Last edited",
+  "historyYou": "you",
+  "historyAuto": "Automatically"
 }

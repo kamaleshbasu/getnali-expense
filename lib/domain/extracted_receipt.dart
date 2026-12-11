@@ -156,7 +156,7 @@ class ExtractedReceipt {
         );
       }
     }
-    if (confidence < 0.6) issues.add('Low confidence reading. Check the details.');
+    if (confidence < 0.6) issues.add('Low confidence reading. The photo may be blurry or too small: check the details, or retake it closer in good light.');
     return issues;
   }
 
@@ -271,11 +271,12 @@ For each entry:
 - items: every purchased line, in printed order. amount is the line total actually charged. Leave out tax, tip, subtotal and total lines. Empty for payments.
 - taxes: each tax line printed (GST, VAT, sales tax; a service charge counts as tax only if labelled tax). If tax is only stated as "included", still list it with its amount.
 - subtotal: printed subtotal; if none, the sum of items. For payments, the same as total.
-- discount: receipt-level discounts as a positive number, 0 if none.
+- discount: receipt-level discounts as a positive number, 0 if none. Government subsidies and vouchers count as discounts, because the payer didn't pay them: CHAS, Pioneer or Merdeka Generation subsidies, CDC vouchers, SG60 or Climate vouchers, Medifund, and similar schemes in any country. Add them to discount and leave them out of total. Name each one in payment_method with its amount. Cash, cards, NETS, e-wallets, gift cards bought with the payer's own money, and Medisave are payments, not discounts.
+- total: what the payer actually paid after all discounts, subsidies and vouchers (for example, a bill of 52.32 with a CHAS subsidy of 18.50 has total 33.82).
 - currency: ISO 4217 code from symbols, text or the merchant's country. If it cannot be told, use $baseCurrency.
 - date: as YYYY-MM-DD. Look for it anywhere, including small print near the top or a status line ("on 16 Nov 2026"). Empty string if not shown; do not guess.
 - category: the best fit from: ${categoryNames.join(', ')}. Give each item its own category too. Transfers to a person with no clear purpose go in the closest fit, or "Other" if listed.
 - Use 0 or empty strings for anything not shown. Never invent items or amounts.
-- confidence: how sure you are of the total, 0 to 1. Lower it for blurry, cut-off or handwritten images.
+- confidence: how sure you are of the total, 0 to 1. Lower it for blurry, cut-off, low-resolution or handwritten images. Still return whatever you can read; never return kind "other" just because the image is blurry.
 - notes: one short sentence on anything unclear, or empty.
 ''';

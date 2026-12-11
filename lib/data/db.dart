@@ -41,6 +41,14 @@ class Receipts extends Table {
   /// Set when the image was uploaded to the cloud archive.
   DateTimeColumn get archivedAt => dateTime().nullable()();
   TextColumn get archiveKey => text().nullable()();
+
+  /// Exchange rate frozen when the receipt was entered: units of [fxBase]
+  /// per 1 unit of [currency]. Totals don't move when rates change later.
+  RealColumn get fxRate => real().nullable()();
+  TextColumn get fxBase => text().nullable()();
+
+  /// When the owner accepted or rejected it (shared receipts).
+  DateTimeColumn get decidedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
@@ -97,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'expenses'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,6 +117,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await m.addColumn(receipts, receipts.archivedAt);
             await m.addColumn(receipts, receipts.archiveKey);
+          }
+          if (from < 3) {
+            await m.addColumn(receipts, receipts.fxRate);
+            await m.addColumn(receipts, receipts.fxBase);
+            await m.addColumn(receipts, receipts.decidedAt);
           }
         },
         beforeOpen: (details) async {

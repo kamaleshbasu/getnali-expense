@@ -22,7 +22,7 @@ Uint8List buildWorkbook({
   CellValue n(double? v) => v == null ? TextCellValue('') : DoubleCellValue(v);
   CellValue d(DateTime v) => DateCellValue(year: v.year, month: v.month, day: v.day);
   String cat(String? id) => categoryNames[id] ?? 'Other';
-  double? toBase(Receipt r) => convertWith(perUsd, r.total, r.currency, baseCurrency);
+  double? toBase(Receipt r) => receiptToBase(r, r.total, baseCurrency, perUsd);
 
   final rs = excel['Receipts'];
   rs.appendRow([

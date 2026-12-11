@@ -624,7 +624,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get autoAcceptOff =>
-      'Los recibos nuevos se rechazan hasta que los aceptes.';
+      'Cada recibo nuevo espera tu aprobación. Te enviaremos un correo cuando llegue uno.';
 
   @override
   String get noInvites => 'Aún no hay invitaciones';
@@ -684,7 +684,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get categories => 'Categorías';
 
   @override
-  String get exportToExcel => 'Exportar a Excel';
+  String get exportToExcel => 'Exportar';
 
   @override
   String get cloudArchive => 'Archivo en la nube';
@@ -975,4 +975,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String sentCountTo(int count, String email) {
     return 'Se enviaron $count a $email.';
   }
+
+  @override
+  String get exportSub => 'Excel, Xero, QuickBooks y otras apps contables';
+
+  @override
+  String get needsApproval => 'Necesita tu aprobación';
+
+  @override
+  String get pdfPreviewNote =>
+      'Es un PDF. Apruébalo para leerlo y ábrelo desde Recibos.';
+
+  @override
+  String get peopleOwnAccount =>
+      'Cada persona tiene su propia cuenta. Las personas que invitas solo añaden recibos a tu cuenta; no pueden ver tus recibos ni invitar a nadie a ella. Si invitan a alguien, esa persona añade recibos a su cuenta, no a la tuya.';
+
+  @override
+  String get history => 'Historial';
+
+  @override
+  String get historyEntered => 'Registrado';
+
+  @override
+  String get historyApproved => 'Aprobado';
+
+  @override
+  String get historyRejected => 'Rechazado';
+
+  @override
+  String get historyEdited => 'Última edición';
+
+  @override
+  String get historyYou => 'tú';
+
+  @override
+  String get historyAuto => 'Automáticamente';
 }

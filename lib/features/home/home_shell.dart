@@ -15,6 +15,7 @@ class HomeShell extends ConsumerWidget {
     final pendingReview = (ref.watch(allReceiptsProvider).value ?? const [])
         .where((r) => r.needsReview && r.status == 'accepted')
         .length;
+    final pendingApproval = ref.watch(pendingApprovalCountProvider);
     return Scaffold(
       body: shell,
       floatingActionButton: shell.currentIndex <= 1
@@ -43,7 +44,11 @@ class HomeShell extends ConsumerWidget {
             label: context.l10n.navReceipts,
           ),
           NavigationDestination(
-            icon: Icon(Icons.group_outlined),
+            icon: Badge(
+              isLabelVisible: pendingApproval > 0,
+              label: Text('$pendingApproval'),
+              child: const Icon(Icons.group_outlined),
+            ),
             selectedIcon: Icon(Icons.group),
             label: context.l10n.navSharing,
           ),

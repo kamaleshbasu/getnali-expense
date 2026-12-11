@@ -589,7 +589,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoAcceptOn => '新收据会计入你的合计。';
 
   @override
-  String get autoAcceptOff => '新收据会被拒绝，直到你接受。';
+  String get autoAcceptOff => '每张新收据都需等待你批准。有新收据时我们会发邮件通知你。';
 
   @override
   String get noInvites => '暂无邀请';
@@ -646,7 +646,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categories => '类别';
 
   @override
-  String get exportToExcel => '导出到 Excel';
+  String get exportToExcel => '导出';
 
   @override
   String get cloudArchive => '云端归档';
@@ -915,4 +915,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String sentCountTo(int count, String email) {
     return '已向 $email 发送 $count 个。';
   }
+
+  @override
+  String get exportSub => 'Excel、Xero、QuickBooks 等记账应用';
+
+  @override
+  String get needsApproval => '需要你的批准';
+
+  @override
+  String get pdfPreviewNote => '这是 PDF。批准后会被读取，然后可在“收据”中打开。';
+
+  @override
+  String get peopleOwnAccount =>
+      '每个人都有自己的账户。你邀请的人只能向你的账户添加收据，看不到你的收据，也不能邀请别人加入你的账户。如果他们邀请别人，那个人是向他们的账户添加收据，而不是你的。';
+
+  @override
+  String get history => '记录';
+
+  @override
+  String get historyEntered => '录入';
+
+  @override
+  String get historyApproved => '已批准';
+
+  @override
+  String get historyRejected => '已拒绝';
+
+  @override
+  String get historyEdited => '最后编辑';
+
+  @override
+  String get historyYou => '你';
+
+  @override
+  String get historyAuto => '自动';
 }

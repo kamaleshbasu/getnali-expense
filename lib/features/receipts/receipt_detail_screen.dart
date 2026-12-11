@@ -14,6 +14,7 @@ import '../../core/theme.dart';
 import '../../data/db.dart';
 import '../../data/receipt_repository.dart';
 import '../../providers.dart';
+import '../../services/fx_service.dart';
 import '../../widgets/common.dart';
 
 final _detailProvider = StreamProvider.family<ReceiptWithDetails?, String>(
@@ -86,7 +87,7 @@ class _Body extends ConsumerWidget {
     final cat = cats.where((c) => c.id == r.categoryId).firstOrNull;
     final cur = r.currency;
     final base = ref.watch(settingsProvider).baseCurrency;
-    final converted = ref.watch(fxProvider).convert(r.total, cur, base);
+    final converted = receiptToBase(r, r.total, base, ref.watch(fxProvider).rates);
 
     Future<void> save(ReceiptsCompanion c) => _repo(ref).updateReceipt(r.id, c);
 
@@ -207,6 +208,7 @@ class _Body extends ConsumerWidget {
                     final v = await _text(context, context.l10n.currencyPrompt, cur);
                     if (v != null && v.trim().length == 3) {
                       await save(ReceiptsCompanion(currency: Value(v.trim().toUpperCase())));
+                      await _repo(ref).freezeRates(base, ref.read(fxProvider).convert);
                     }
                   },
                 ),
@@ -326,6 +328,7 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
+        Section(title: context.l10n.history, child: Card(child: _History(receipt: r))),
         if (r.llmModel != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),
@@ -405,6 +408,42 @@ class _Body extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Audit trail: who entered the receipt and when, and who approved it.
+class _History extends StatelessWidget {
+  const _History({required this.receipt});
+  final Receipt receipt;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = receipt;
+    String when(DateTime d) => DateFormat.yMMMd().add_jm().format(d.toLocal());
+    final shared = r.uploadedByEmail != null;
+    final rows = <(String, String)>[
+      (context.l10n.historyEntered, '${when(r.createdAt)} · ${r.uploadedByEmail ?? context.l10n.historyYou}'),
+      if (shared && r.decidedAt != null)
+        (
+          r.status == 'accepted' ? context.l10n.historyApproved : context.l10n.historyRejected,
+          '${when(r.decidedAt!)} · ${context.l10n.historyYou}',
+        )
+      else if (shared && r.status == 'accepted')
+        (context.l10n.historyApproved, context.l10n.historyAuto),
+      if (r.updatedAt.difference(r.createdAt).inSeconds > 5 &&
+          (r.decidedAt == null || r.updatedAt.difference(r.decidedAt!).inSeconds.abs() > 5))
+        (context.l10n.historyEdited, '${when(r.updatedAt)} · ${context.l10n.historyYou}'),
+    ];
+    return Column(
+      children: [
+        for (final (label, value) in rows)
+          ListTile(
+            dense: true,
+            title: Text(label, style: const TextStyle(color: Samipe.muted)),
+            trailing: Text(value, style: Samipe.data(size: 12)),
+          ),
+      ],
     );
   }
 }

@@ -59,6 +59,7 @@ class Submission {
     required this.status,
     required this.importedAt,
     required this.createdAt,
+    this.decidedAt,
   });
   final String id;
   final String ledgerId;
@@ -67,10 +68,13 @@ class Submission {
   final String storagePath;
   final String mimeType;
 
-  /// accepted | rejected
+  /// pending (waiting for the owner) | accepted | rejected
   final String status;
   final DateTime? importedAt;
   final DateTime createdAt;
+  final DateTime? decidedAt;
+
+  bool get isPending => status == 'pending';
 
   factory Submission.fromRow(Map<String, dynamic> r) => Submission(
         id: r['id'] as String,
@@ -82,6 +86,7 @@ class Submission {
         status: r['status'] as String,
         importedAt: r['imported_at'] == null ? null : DateTime.parse(r['imported_at'] as String),
         createdAt: DateTime.parse(r['created_at'] as String),
+        decidedAt: r['decided_at'] == null ? null : DateTime.parse(r['decided_at'] as String),
       );
 }
 
@@ -153,13 +158,23 @@ class CollabService {
           bytes,
           fileOptions: FileOptions(contentType: mimeType),
         );
-    await _sb.from('submissions').insert({
-      'ledger_id': ledgerId,
-      'uploaded_by': _uid,
-      'uploader_email': _sb.auth.currentUser!.email,
-      'storage_path': path,
-      'mime_type': mimeType,
-    });
+    final row = await _sb
+        .from('submissions')
+        .insert({
+          'ledger_id': ledgerId,
+          'uploaded_by': _uid,
+          'uploader_email': _sb.auth.currentUser!.email,
+          'storage_path': path,
+          'mime_type': mimeType,
+        })
+        .select('id, status')
+        .single();
+    // Waiting for approval: let the owner know (the function throttles itself).
+    if (row['status'] == 'pending') {
+      try {
+        await _sb.functions.invoke('notify-owner', body: {'submission_id': row['id']});
+      } catch (_) {}
+    }
   }
 
   Future<List<Submission>> mySubmissions() async {

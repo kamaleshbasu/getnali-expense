@@ -1146,7 +1146,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoAcceptOff.
   ///
   /// In en, this message translates to:
-  /// **'New receipts are rejected until you accept them.'**
+  /// **'Each new receipt waits for your approval. We\'ll email you when one arrives.'**
   String get autoAcceptOff;
 
   /// No description provided for @noInvites.
@@ -1254,7 +1254,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportToExcel.
   ///
   /// In en, this message translates to:
-  /// **'Export to Excel'**
+  /// **'Export'**
   String get exportToExcel;
 
   /// No description provided for @cloudArchive.
@@ -1712,6 +1712,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent {count} to {email}.'**
   String sentCountTo(int count, String email);
+
+  /// No description provided for @exportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel, Xero, QuickBooks and other accounting apps'**
+  String get exportSub;
+
+  /// No description provided for @needsApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your approval'**
+  String get needsApproval;
+
+  /// No description provided for @pdfPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a PDF. Approve it to read it, then open it from Receipts.'**
+  String get pdfPreviewNote;
+
+  /// No description provided for @peopleOwnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has their own account. People you invite add receipts to your account only; they can\'t see your receipts or invite anyone into it. If they invite someone, that person adds receipts to their account, not yours.'**
+  String get peopleOwnAccount;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @historyEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered'**
+  String get historyEntered;
+
+  /// No description provided for @historyApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get historyApproved;
+
+  /// No description provided for @historyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get historyRejected;
+
+  /// No description provided for @historyEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited'**
+  String get historyEdited;
+
+  /// No description provided for @historyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get historyYou;
+
+  /// No description provided for @historyAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically'**
+  String get historyAuto;
 }
 
 class _AppLocalizationsDelegate
