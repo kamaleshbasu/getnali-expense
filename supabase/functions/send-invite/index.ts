@@ -26,8 +26,12 @@ Deno.serve(async (req) => {
       .neq("ledgers.owner_id", user.id)
       .limit(1);
   const [byId, byEmail] = await Promise.all([memberOf("user_id", user.id), memberOf("email", user.email.toLowerCase())]);
+  if (byId.error || byEmail.error) {
+    console.error(byId.error ?? byEmail.error);
+    return json({ error: "Couldn't check your account. Try again." }, 500);
+  }
   const memberships = [...(byId.data ?? []), ...(byEmail.data ?? [])];
-  if (memberships?.length) {
+  if (memberships.length) {
     return json({ error: "Only the account owner can invite people. You were invited into someone else's account." }, 403);
   }
 
