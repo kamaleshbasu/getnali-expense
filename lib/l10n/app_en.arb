@@ -621,12 +621,20 @@
   "exportSub": "Excel, Xero, QuickBooks and other accounting apps",
   "needsApproval": "Needs your approval",
   "pdfPreviewNote": "This is a PDF. Approve it to read it, then open it from Receipts.",
-  "peopleOwnAccount": "Everyone has their own account. People you invite add receipts to your account only; they can't see your receipts or invite anyone into it. If they invite someone, that person adds receipts to their account, not yours.",
+  "peopleOwnAccount": "People you invite add receipts to your account only. They can't see your receipts, and they can't invite anyone else.",
   "history": "History",
   "historyEntered": "Entered",
   "historyApproved": "Approved",
   "historyRejected": "Rejected",
   "historyEdited": "Last edited",
   "historyYou": "you",
-  "historyAuto": "Automatically"
+  "historyAuto": "Automatically",
+  "secondaryNoInvite": "You were invited into {owner}'s account, so you can't invite people. Only the account owner can.",
+  "@secondaryNoInvite": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  }
 }

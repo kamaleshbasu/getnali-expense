@@ -210,6 +210,19 @@ class _PeopleTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(membersProvider);
     final collab = ref.read(collabProvider)!;
+    // Secondary users (invited into someone else's account) can't invite.
+    final invitedInto = ref.watch(sharedWithMeProvider).value ?? const [];
+    if (invitedInto.isNotEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          EmptyState(
+            title: context.l10n.inviteSomeone,
+            body: context.l10n.secondaryNoInvite(invitedInto.map((l) => l.ownerEmail).join(', ')),
+          ),
+        ],
+      );
+    }
 
     Future<void> invite() async {
       final c = TextEditingController();

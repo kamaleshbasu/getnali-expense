@@ -272,12 +272,13 @@
   "exportSub": "Excel, Xero, QuickBooks y otras apps contables",
   "needsApproval": "Necesita tu aprobación",
   "pdfPreviewNote": "Es un PDF. Apruébalo para leerlo y ábrelo desde Recibos.",
-  "peopleOwnAccount": "Cada persona tiene su propia cuenta. Las personas que invitas solo añaden recibos a tu cuenta; no pueden ver tus recibos ni invitar a nadie a ella. Si invitan a alguien, esa persona añade recibos a su cuenta, no a la tuya.",
+  "peopleOwnAccount": "Las personas que invitas solo añaden recibos a tu cuenta. No pueden ver tus recibos ni invitar a nadie más.",
   "history": "Historial",
   "historyEntered": "Registrado",
   "historyApproved": "Aprobado",
   "historyRejected": "Rechazado",
   "historyEdited": "Última edición",
   "historyYou": "tú",
-  "historyAuto": "Automáticamente"
+  "historyAuto": "Automáticamente",
+  "secondaryNoInvite": "Te invitaron a la cuenta de {owner}, así que no puedes invitar a nadie. Solo el titular de la cuenta puede hacerlo."
 }

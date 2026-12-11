@@ -926,8 +926,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfPreviewNote => '这是 PDF。批准后会被读取，然后可在“收据”中打开。';
 
   @override
-  String get peopleOwnAccount =>
-      '每个人都有自己的账户。你邀请的人只能向你的账户添加收据，看不到你的收据，也不能邀请别人加入你的账户。如果他们邀请别人，那个人是向他们的账户添加收据，而不是你的。';
+  String get peopleOwnAccount => '你邀请的人只能向你的账户添加收据。他们看不到你的收据，也不能再邀请其他人。';
 
   @override
   String get history => '记录';
@@ -949,4 +948,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get historyAuto => '自动';
+
+  @override
+  String secondaryNoInvite(String owner) {
+    return '你是受邀加入 $owner 的账户的，因此不能邀请他人。只有账户所有者可以邀请。';
+  }
 }

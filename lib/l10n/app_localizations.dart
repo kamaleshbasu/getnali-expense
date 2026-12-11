@@ -1734,7 +1734,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleOwnAccount.
   ///
   /// In en, this message translates to:
-  /// **'Everyone has their own account. People you invite add receipts to your account only; they can\'t see your receipts or invite anyone into it. If they invite someone, that person adds receipts to their account, not yours.'**
+  /// **'People you invite add receipts to your account only. They can\'t see your receipts, and they can\'t invite anyone else.'**
   String get peopleOwnAccount;
 
   /// No description provided for @history.
@@ -1778,6 +1778,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatically'**
   String get historyAuto;
+
+  /// No description provided for @secondaryNoInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'You were invited into {owner}\'s account, so you can\'t invite people. Only the account owner can.'**
+  String secondaryNoInvite(String owner);
 }
 
 class _AppLocalizationsDelegate

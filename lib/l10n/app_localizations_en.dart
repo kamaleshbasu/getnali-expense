@@ -980,7 +980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleOwnAccount =>
-      'Everyone has their own account. People you invite add receipts to your account only; they can\'t see your receipts or invite anyone into it. If they invite someone, that person adds receipts to their account, not yours.';
+      'People you invite add receipts to your account only. They can\'t see your receipts, and they can\'t invite anyone else.';
 
   @override
   String get history => 'History';
@@ -1002,4 +1002,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyAuto => 'Automatically';
+
+  @override
+  String secondaryNoInvite(String owner) {
+    return 'You were invited into $owner\'s account, so you can\'t invite people. Only the account owner can.';
+  }
 }

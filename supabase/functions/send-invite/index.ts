@@ -15,6 +15,22 @@ Deno.serve(async (req) => {
   if (invitee === user.email.toLowerCase()) return json({ error: "You can't invite yourself." }, 400);
 
   const db = admin();
+
+  // Only primary users invite: anyone invited into someone else's account can't.
+  const memberOf = (col: "user_id" | "email", val: string) =>
+    db
+      .from("ledger_members")
+      .select("id, ledgers!inner(owner_id)")
+      .eq(col, val)
+      .in("status", ["invited", "active"])
+      .neq("ledgers.owner_id", user.id)
+      .limit(1);
+  const [byId, byEmail] = await Promise.all([memberOf("user_id", user.id), memberOf("email", user.email.toLowerCase())]);
+  const memberships = [...(byId.data ?? []), ...(byEmail.data ?? [])];
+  if (memberships?.length) {
+    return json({ error: "Only the account owner can invite people. You were invited into someone else's account." }, 403);
+  }
+
   let { data: ledger } = await db.from("ledgers").select("id").eq("owner_id", user.id).maybeSingle();
   if (!ledger) {
     const ins = await db.from("ledgers").insert({ owner_id: user.id, owner_email: user.email }).select("id").single();

@@ -937,7 +937,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get peopleOwnAccount =>
-      'アカウントは一人ひとり別です。招待した人はあなたのアカウントにレシートを追加するだけで、あなたのレシートを見たり、誰かを招待したりはできません。その人が誰かを招待した場合、その相手はその人のアカウントにレシートを追加します。';
+      '招待した人はあなたのアカウントにレシートを追加するだけです。あなたのレシートを見ることも、ほかの人を招待することもできません。';
 
   @override
   String get history => '履歴';
@@ -959,4 +959,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get historyAuto => '自動';
+
+  @override
+  String secondaryNoInvite(String owner) {
+    return 'あなたは $owner さんのアカウントに招待されたため、他の人を招待できません。招待できるのはアカウントの所有者だけです。';
+  }
 }
