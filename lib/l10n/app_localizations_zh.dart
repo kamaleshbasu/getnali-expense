@@ -953,4 +953,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String secondaryNoInvite(String owner) {
     return '你是受邀加入 $owner 的账户的，因此不能邀请他人。只有账户所有者可以邀请。';
   }
+
+  @override
+  String get backToSignIn => '返回登录';
+
+  @override
+  String notYouSignOut(String email) {
+    return '不是 $email？退出登录';
+  }
 }

@@ -1007,4 +1007,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String secondaryNoInvite(String owner) {
     return 'You were invited into $owner\'s account, so you can\'t invite people. Only the account owner can.';
   }
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String notYouSignOut(String email) {
+    return 'Not $email? Sign out';
+  }
 }
