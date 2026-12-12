@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:expenses/l10n/l10n.dart';
 
@@ -39,6 +40,24 @@ class OnboardingScreen extends ConsumerWidget {
                 onDone();
               },
               child: Text(context.l10n.startScanning),
+            ),
+            const SizedBox(height: 8),
+            // Never a dead end: show who is signed in and offer a way back to sign-in.
+            Builder(
+              builder: (context) {
+                final email = ref.watch(currentUserProvider)?.email;
+                return TextButton(
+                  onPressed: () async {
+                    await ref.read(supabaseProvider)?.auth.signOut();
+                    await ref.read(localModeProvider.notifier).set(false);
+                    if (context.mounted) context.go('/sign-in');
+                  },
+                  child: Text(
+                    email == null ? context.l10n.backToSignIn : context.l10n.notYouSignOut(email),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              },
             ),
           ],
         ),
