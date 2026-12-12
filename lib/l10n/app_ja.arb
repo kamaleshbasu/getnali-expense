@@ -280,5 +280,7 @@
   "historyEdited": "最終編集",
   "historyYou": "あなた",
   "historyAuto": "自動",
-  "secondaryNoInvite": "あなたは {owner} さんのアカウントに招待されたため、他の人を招待できません。招待できるのはアカウントの所有者だけです。"
+  "secondaryNoInvite": "あなたは {owner} さんのアカウントに招待されたため、他の人を招待できません。招待できるのはアカウントの所有者だけです。",
+  "backToSignIn": "サインインに戻る",
+  "notYouSignOut": "{email} ではありませんか？サインアウト"
 }

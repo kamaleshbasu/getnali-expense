@@ -636,5 +636,14 @@
         "type": "String"
       }
     }
+  },
+  "backToSignIn": "Back to sign in",
+  "notYouSignOut": "Not {email}? Sign out",
+  "@notYouSignOut": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }
