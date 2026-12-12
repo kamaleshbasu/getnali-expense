@@ -1784,6 +1784,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You were invited into {owner}\'s account, so you can\'t invite people. Only the account owner can.'**
   String secondaryNoInvite(String owner);
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @notYouSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not {email}? Sign out'**
+  String notYouSignOut(String email);
 }
 
 class _AppLocalizationsDelegate

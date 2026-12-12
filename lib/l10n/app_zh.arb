@@ -280,5 +280,7 @@
   "historyEdited": "最后编辑",
   "historyYou": "你",
   "historyAuto": "自动",
-  "secondaryNoInvite": "你是受邀加入 {owner} 的账户的，因此不能邀请他人。只有账户所有者可以邀请。"
+  "secondaryNoInvite": "你是受邀加入 {owner} 的账户的，因此不能邀请他人。只有账户所有者可以邀请。",
+  "backToSignIn": "返回登录",
+  "notYouSignOut": "不是 {email}？退出登录"
 }

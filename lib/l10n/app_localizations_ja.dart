@@ -964,4 +964,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String secondaryNoInvite(String owner) {
     return 'あなたは $owner さんのアカウントに招待されたため、他の人を招待できません。招待できるのはアカウントの所有者だけです。';
   }
+
+  @override
+  String get backToSignIn => 'サインインに戻る';
+
+  @override
+  String notYouSignOut(String email) {
+    return '$email ではありませんか？サインアウト';
+  }
 }

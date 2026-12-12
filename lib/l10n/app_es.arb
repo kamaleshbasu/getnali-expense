@@ -280,5 +280,7 @@
   "historyEdited": "Última edición",
   "historyYou": "tú",
   "historyAuto": "Automáticamente",
-  "secondaryNoInvite": "Te invitaron a la cuenta de {owner}, así que no puedes invitar a nadie. Solo el titular de la cuenta puede hacerlo."
+  "secondaryNoInvite": "Te invitaron a la cuenta de {owner}, así que no puedes invitar a nadie. Solo el titular de la cuenta puede hacerlo.",
+  "backToSignIn": "Volver a iniciar sesión",
+  "notYouSignOut": "¿No eres {email}? Cerrar sesión"
 }
