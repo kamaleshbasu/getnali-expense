@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android 12 splash: Samipe green-900 background with the expenses mark centred. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/samipe_green_900"/>
+    <item android:drawable="@drawable/splash_icon_reversed" android:gravity="center" android:width="160dp" android:height="160dp"/>
+</layer-list>

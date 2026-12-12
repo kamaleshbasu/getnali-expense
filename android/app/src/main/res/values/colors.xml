@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samipe tokens used by the launcher icon and splash screen (see lib/core/theme.dart). -->
+<resources>
+    <color name="samipe_paper">#F5F8F6</color>
+    <color name="samipe_green_900">#12332B</color>
+</resources>
