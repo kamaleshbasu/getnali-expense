@@ -595,7 +595,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoAcceptOn => '新しいレシートは合計に含まれます。';
 
   @override
-  String get autoAcceptOff => '承認するまで新しいレシートは却下されます。';
+  String get autoAcceptOff => '新しいレシートはあなたの承認待ちになります。届いたらメールでお知らせします。';
 
   @override
   String get noInvites => '招待はまだありません';
@@ -653,7 +653,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get categories => 'カテゴリ';
 
   @override
-  String get exportToExcel => 'Excelに書き出し';
+  String get exportToExcel => '書き出し';
 
   @override
   String get cloudArchive => 'クラウドアーカイブ';
@@ -924,5 +924,44 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String sentCountTo(int count, String email) {
     return '$email に$count件送信しました。';
+  }
+
+  @override
+  String get exportSub => 'Excel、Xero、QuickBooks などの会計アプリ';
+
+  @override
+  String get needsApproval => '承認待ち';
+
+  @override
+  String get pdfPreviewNote => 'PDF です。承認すると読み取られ、「レシート」から開けます。';
+
+  @override
+  String get peopleOwnAccount =>
+      '招待した人はあなたのアカウントにレシートを追加するだけです。あなたのレシートを見ることも、ほかの人を招待することもできません。';
+
+  @override
+  String get history => '履歴';
+
+  @override
+  String get historyEntered => '登録';
+
+  @override
+  String get historyApproved => '承認';
+
+  @override
+  String get historyRejected => '却下';
+
+  @override
+  String get historyEdited => '最終編集';
+
+  @override
+  String get historyYou => 'あなた';
+
+  @override
+  String get historyAuto => '自動';
+
+  @override
+  String secondaryNoInvite(String owner) {
+    return 'あなたは $owner さんのアカウントに招待されたため、他の人を招待できません。招待できるのはアカウントの所有者だけです。';
   }
 }

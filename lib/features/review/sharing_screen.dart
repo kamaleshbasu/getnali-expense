@@ -113,8 +113,19 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
                   final s = list[i - 1];
                   final r = local[s.id];
                   final accepted = s.status == 'accepted';
+                  Future<void> decide(bool accept) async {
+                    try {
+                      await ref.read(syncProvider)!.decide(s, accept: accept);
+                      ref.invalidate(submissionsProvider);
+                    } catch (e) {
+                      if (context.mounted) showSnack(context, '$e');
+                    }
+                  }
+
                   return ListTile(
-                    onTap: r == null ? null : () => context.push('/receipt/${r.id}'),
+                    onTap: r != null
+                        ? () => context.push('/receipt/${r.id}')
+                        : () => _preview(context, ref, s),
                     title: Text(r?.merchant.isNotEmpty == true ? r!.merchant : s.uploaderEmail),
                     subtitle: Wrap(
                       spacing: 6,
@@ -125,33 +136,71 @@ class _ReviewTabState extends ConsumerState<_ReviewTab> {
                           style: Samipe.data(size: 11, color: Samipe.subtle),
                         ),
                         if (r != null) Text('· ${s.uploaderEmail}', style: const TextStyle(fontSize: 12)),
-                        StatusPill(
-                          accepted ? context.l10n.accepted : context.l10n.rejected,
-                          tone: accepted ? PillTone.approved : PillTone.conflict,
-                        ),
+                        if (s.isPending)
+                          StatusPill(context.l10n.needsApproval, tone: PillTone.awaiting)
+                        else
+                          StatusPill(
+                            accepted ? context.l10n.accepted : context.l10n.rejected,
+                            tone: accepted ? PillTone.approved : PillTone.conflict,
+                          ),
                         if (accepted && r == null)
                           StatusPill(context.l10n.waitingToRead, tone: PillTone.clarification),
                         if (r?.duplicateOfId != null)
                           StatusPill(context.l10n.possibleDuplicate, tone: PillTone.awaiting),
                       ],
                     ),
-                    trailing: TextButton(
-                      onPressed: () async {
-                        try {
-                          await ref.read(syncProvider)!.decide(s, accept: !accepted);
-                          ref.invalidate(submissionsProvider);
-                        } catch (e) {
-                          if (context.mounted) showSnack(context, '$e');
-                        }
-                      },
-                      child: Text(accepted ? context.l10n.reject : context.l10n.accept),
-                    ),
+                    trailing: s.isPending
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: context.l10n.reject,
+                                icon: const Icon(Icons.close, color: Samipe.red),
+                                onPressed: () => decide(false),
+                              ),
+                              IconButton(
+                                tooltip: context.l10n.accept,
+                                icon: const Icon(Icons.check, color: Samipe.green700),
+                                onPressed: () => decide(true),
+                              ),
+                            ],
+                          )
+                        : TextButton(
+                            onPressed: () => decide(!accepted),
+                            child: Text(accepted ? context.l10n.reject : context.l10n.accept),
+                          ),
                   );
                 },
               ),
       ),
     );
   }
+}
+
+/// Shows a shared image before the owner decides on it.
+Future<void> _preview(BuildContext context, WidgetRef ref, Submission s) async {
+  final collab = ref.read(collabProvider);
+  if (collab == null) return;
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(s.uploaderEmail),
+      content: SizedBox(
+        width: 320,
+        child: s.mimeType == 'application/pdf'
+            ? Text(ctx.l10n.pdfPreviewNote)
+            : FutureBuilder(
+                future: collab.download(s.storagePath),
+                builder: (_, snap) => snap.hasData
+                    ? InteractiveViewer(child: Image.memory(snap.data!))
+                    : snap.hasError
+                    ? Text('${snap.error}')
+                    : const Center(child: CircularProgressIndicator()),
+              ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l10n.done))],
+    ),
+  );
 }
 
 class _PeopleTab extends ConsumerWidget {
@@ -161,6 +210,19 @@ class _PeopleTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(membersProvider);
     final collab = ref.read(collabProvider)!;
+    // Secondary users (invited into someone else's account) can't invite.
+    final invitedInto = ref.watch(sharedWithMeProvider).value ?? const [];
+    if (invitedInto.isNotEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          EmptyState(
+            title: context.l10n.inviteSomeone,
+            body: context.l10n.secondaryNoInvite(invitedInto.map((l) => l.ownerEmail).join(', ')),
+          ),
+        ],
+      );
+    }
 
     Future<void> invite() async {
       final c = TextEditingController();
@@ -213,6 +275,8 @@ class _PeopleTab extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(context.l10n.peopleIntro, style: const TextStyle(color: Samipe.muted, fontSize: 13)),
+          const SizedBox(height: 6),
+          Text(context.l10n.peopleOwnAccount, style: const TextStyle(color: Samipe.muted, fontSize: 13)),
           if (list.isNotEmpty)
             Section(
               title: context.l10n.peopleCount(list.length),
@@ -319,8 +383,16 @@ class _SharedWithMeTab extends ConsumerWidget {
                               dense: true,
                               title: Text(DateFormat.yMMMd().add_jm().format(s.createdAt.toLocal())),
                               trailing: StatusPill(
-                                s.status == 'accepted' ? context.l10n.accepted : context.l10n.rejected,
-                                tone: s.status == 'accepted' ? PillTone.approved : PillTone.conflict,
+                                s.isPending
+                                    ? context.l10n.needsApproval
+                                    : s.status == 'accepted'
+                                    ? context.l10n.accepted
+                                    : context.l10n.rejected,
+                                tone: s.isPending
+                                    ? PillTone.awaiting
+                                    : s.status == 'accepted'
+                                    ? PillTone.approved
+                                    : PillTone.conflict,
                               ),
                             ),
                         ],

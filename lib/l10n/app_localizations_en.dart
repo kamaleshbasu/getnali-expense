@@ -618,7 +618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoAcceptOff =>
-      'New receipts are rejected until you accept them.';
+      'Each new receipt waits for your approval. We\'ll email you when one arrives.';
 
   @override
   String get noInvites => 'No invites yet';
@@ -677,7 +677,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categories => 'Categories';
 
   @override
-  String get exportToExcel => 'Export to Excel';
+  String get exportToExcel => 'Export';
 
   @override
   String get cloudArchive => 'Cloud archive';
@@ -966,5 +966,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sentCountTo(int count, String email) {
     return 'Sent $count to $email.';
+  }
+
+  @override
+  String get exportSub => 'Excel, Xero, QuickBooks and other accounting apps';
+
+  @override
+  String get needsApproval => 'Needs your approval';
+
+  @override
+  String get pdfPreviewNote =>
+      'This is a PDF. Approve it to read it, then open it from Receipts.';
+
+  @override
+  String get peopleOwnAccount =>
+      'People you invite add receipts to your account only. They can\'t see your receipts, and they can\'t invite anyone else.';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get historyEntered => 'Entered';
+
+  @override
+  String get historyApproved => 'Approved';
+
+  @override
+  String get historyRejected => 'Rejected';
+
+  @override
+  String get historyEdited => 'Last edited';
+
+  @override
+  String get historyYou => 'you';
+
+  @override
+  String get historyAuto => 'Automatically';
+
+  @override
+  String secondaryNoInvite(String owner) {
+    return 'You were invited into $owner\'s account, so you can\'t invite people. Only the account owner can.';
   }
 }

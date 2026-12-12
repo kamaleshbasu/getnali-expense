@@ -85,6 +85,15 @@ double? convertWith(Map<String, double> perUsd, double amount, String from, Stri
   return amount / f * t;
 }
 
+/// [amount] of receipt [r] in [base]. Uses the rate frozen when the receipt was
+/// entered, so a EUR receipt keeps the SGD value it had that day. Falls back to
+/// today's rate only for receipts that have no frozen rate yet.
+double? receiptToBase(Receipt r, double amount, String base, Map<String, double> perUsd) {
+  if (r.currency == base) return amount;
+  if (r.fxRate != null && r.fxBase == base) return amount * r.fxRate!;
+  return convertWith(perUsd, amount, r.currency, base);
+}
+
 /// Starts an hourly refresh loop while the app is running.
 Timer startFxTimer(FxService fx) {
   unawaited(fx.refreshIfStale());

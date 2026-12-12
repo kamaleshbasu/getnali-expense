@@ -299,6 +299,35 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fxRateMeta = const VerificationMeta('fxRate');
+  @override
+  late final GeneratedColumn<double> fxRate = GeneratedColumn<double>(
+    'fx_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fxBaseMeta = const VerificationMeta('fxBase');
+  @override
+  late final GeneratedColumn<String> fxBase = GeneratedColumn<String>(
+    'fx_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _decidedAtMeta = const VerificationMeta(
+    'decidedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> decidedAt = GeneratedColumn<DateTime>(
+    'decided_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -351,6 +380,9 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     notes,
     archivedAt,
     archiveKey,
+    fxRate,
+    fxBase,
+    decidedAt,
     createdAt,
     updatedAt,
   ];
@@ -549,6 +581,24 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         archiveKey.isAcceptableOrUnknown(data['archive_key']!, _archiveKeyMeta),
       );
     }
+    if (data.containsKey('fx_rate')) {
+      context.handle(
+        _fxRateMeta,
+        fxRate.isAcceptableOrUnknown(data['fx_rate']!, _fxRateMeta),
+      );
+    }
+    if (data.containsKey('fx_base')) {
+      context.handle(
+        _fxBaseMeta,
+        fxBase.isAcceptableOrUnknown(data['fx_base']!, _fxBaseMeta),
+      );
+    }
+    if (data.containsKey('decided_at')) {
+      context.handle(
+        _decidedAtMeta,
+        decidedAt.isAcceptableOrUnknown(data['decided_at']!, _decidedAtMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -674,6 +724,18 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         DriftSqlType.string,
         data['${effectivePrefix}archive_key'],
       ),
+      fxRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fx_rate'],
+      ),
+      fxBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fx_base'],
+      ),
+      decidedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}decided_at'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -726,6 +788,14 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   /// Set when the image was uploaded to the cloud archive.
   final DateTime? archivedAt;
   final String? archiveKey;
+
+  /// Exchange rate frozen when the receipt was entered: units of [fxBase]
+  /// per 1 unit of [currency]. Totals don't move when rates change later.
+  final double? fxRate;
+  final String? fxBase;
+
+  /// When the owner accepted or rejected it (shared receipts).
+  final DateTime? decidedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Receipt({
@@ -755,6 +825,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     this.notes,
     this.archivedAt,
     this.archiveKey,
+    this.fxRate,
+    this.fxBase,
+    this.decidedAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -814,6 +887,15 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     }
     if (!nullToAbsent || archiveKey != null) {
       map['archive_key'] = Variable<String>(archiveKey);
+    }
+    if (!nullToAbsent || fxRate != null) {
+      map['fx_rate'] = Variable<double>(fxRate);
+    }
+    if (!nullToAbsent || fxBase != null) {
+      map['fx_base'] = Variable<String>(fxBase);
+    }
+    if (!nullToAbsent || decidedAt != null) {
+      map['decided_at'] = Variable<DateTime>(decidedAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -876,6 +958,15 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       archiveKey: archiveKey == null && nullToAbsent
           ? const Value.absent()
           : Value(archiveKey),
+      fxRate: fxRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fxRate),
+      fxBase: fxBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fxBase),
+      decidedAt: decidedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -913,6 +1004,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       notes: serializer.fromJson<String?>(json['notes']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       archiveKey: serializer.fromJson<String?>(json['archiveKey']),
+      fxRate: serializer.fromJson<double?>(json['fxRate']),
+      fxBase: serializer.fromJson<String?>(json['fxBase']),
+      decidedAt: serializer.fromJson<DateTime?>(json['decidedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -947,6 +1041,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       'notes': serializer.toJson<String?>(notes),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'archiveKey': serializer.toJson<String?>(archiveKey),
+      'fxRate': serializer.toJson<double?>(fxRate),
+      'fxBase': serializer.toJson<String?>(fxBase),
+      'decidedAt': serializer.toJson<DateTime?>(decidedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -979,6 +1076,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     Value<String?> notes = const Value.absent(),
     Value<DateTime?> archivedAt = const Value.absent(),
     Value<String?> archiveKey = const Value.absent(),
+    Value<double?> fxRate = const Value.absent(),
+    Value<String?> fxBase = const Value.absent(),
+    Value<DateTime?> decidedAt = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Receipt(
@@ -1016,6 +1116,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     notes: notes.present ? notes.value : this.notes,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     archiveKey: archiveKey.present ? archiveKey.value : this.archiveKey,
+    fxRate: fxRate.present ? fxRate.value : this.fxRate,
+    fxBase: fxBase.present ? fxBase.value : this.fxBase,
+    decidedAt: decidedAt.present ? decidedAt.value : this.decidedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -1069,6 +1172,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       archiveKey: data.archiveKey.present
           ? data.archiveKey.value
           : this.archiveKey,
+      fxRate: data.fxRate.present ? data.fxRate.value : this.fxRate,
+      fxBase: data.fxBase.present ? data.fxBase.value : this.fxBase,
+      decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -1103,6 +1209,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           ..write('notes: $notes, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('archiveKey: $archiveKey, ')
+          ..write('fxRate: $fxRate, ')
+          ..write('fxBase: $fxBase, ')
+          ..write('decidedAt: $decidedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1137,6 +1246,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     notes,
     archivedAt,
     archiveKey,
+    fxRate,
+    fxBase,
+    decidedAt,
     createdAt,
     updatedAt,
   ]);
@@ -1170,6 +1282,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           other.notes == this.notes &&
           other.archivedAt == this.archivedAt &&
           other.archiveKey == this.archiveKey &&
+          other.fxRate == this.fxRate &&
+          other.fxBase == this.fxBase &&
+          other.decidedAt == this.decidedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -1201,6 +1316,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
   final Value<String?> notes;
   final Value<DateTime?> archivedAt;
   final Value<String?> archiveKey;
+  final Value<double?> fxRate;
+  final Value<String?> fxBase;
+  final Value<DateTime?> decidedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -1231,6 +1349,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.notes = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.archiveKey = const Value.absent(),
+    this.fxRate = const Value.absent(),
+    this.fxBase = const Value.absent(),
+    this.decidedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1262,6 +1383,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.notes = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.archiveKey = const Value.absent(),
+    this.fxRate = const Value.absent(),
+    this.fxBase = const Value.absent(),
+    this.decidedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1295,6 +1419,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Expression<String>? notes,
     Expression<DateTime>? archivedAt,
     Expression<String>? archiveKey,
+    Expression<double>? fxRate,
+    Expression<String>? fxBase,
+    Expression<DateTime>? decidedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -1326,6 +1453,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       if (notes != null) 'notes': notes,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (archiveKey != null) 'archive_key': archiveKey,
+      if (fxRate != null) 'fx_rate': fxRate,
+      if (fxBase != null) 'fx_base': fxBase,
+      if (decidedAt != null) 'decided_at': decidedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1359,6 +1489,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Value<String?>? notes,
     Value<DateTime?>? archivedAt,
     Value<String?>? archiveKey,
+    Value<double?>? fxRate,
+    Value<String?>? fxBase,
+    Value<DateTime?>? decidedAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -1390,6 +1523,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       notes: notes ?? this.notes,
       archivedAt: archivedAt ?? this.archivedAt,
       archiveKey: archiveKey ?? this.archiveKey,
+      fxRate: fxRate ?? this.fxRate,
+      fxBase: fxBase ?? this.fxBase,
+      decidedAt: decidedAt ?? this.decidedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1477,6 +1613,15 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     if (archiveKey.present) {
       map['archive_key'] = Variable<String>(archiveKey.value);
     }
+    if (fxRate.present) {
+      map['fx_rate'] = Variable<double>(fxRate.value);
+    }
+    if (fxBase.present) {
+      map['fx_base'] = Variable<String>(fxBase.value);
+    }
+    if (decidedAt.present) {
+      map['decided_at'] = Variable<DateTime>(decidedAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1518,6 +1663,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
           ..write('notes: $notes, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('archiveKey: $archiveKey, ')
+          ..write('fxRate: $fxRate, ')
+          ..write('fxBase: $fxBase, ')
+          ..write('decidedAt: $decidedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -3125,6 +3273,9 @@ typedef $$ReceiptsTableCreateCompanionBuilder = ReceiptsCompanion Function({
   Value<String?> notes,
   Value<DateTime?> archivedAt,
   Value<String?> archiveKey,
+  Value<double?> fxRate,
+  Value<String?> fxBase,
+  Value<DateTime?> decidedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -3156,6 +3307,9 @@ typedef $$ReceiptsTableUpdateCompanionBuilder = ReceiptsCompanion Function({
   Value<String?> notes,
   Value<DateTime?> archivedAt,
   Value<String?> archiveKey,
+  Value<double?> fxRate,
+  Value<String?> fxBase,
+  Value<DateTime?> decidedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -3339,6 +3493,21 @@ class $$ReceiptsTableFilterComposer
 
   ColumnFilters<String> get archiveKey => $composableBuilder(
     column: $table.archiveKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fxRate => $composableBuilder(
+    column: $table.fxRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fxBase => $composableBuilder(
+    column: $table.fxBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3542,6 +3711,21 @@ class $$ReceiptsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get fxRate => $composableBuilder(
+    column: $table.fxRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fxBase => $composableBuilder(
+    column: $table.fxBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3662,6 +3846,15 @@ class $$ReceiptsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get fxRate =>
+      $composableBuilder(column: $table.fxRate, builder: (column) => column);
+
+  GeneratedColumn<String> get fxBase =>
+      $composableBuilder(column: $table.fxBase, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get decidedAt =>
+      $composableBuilder(column: $table.decidedAt, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -3773,6 +3966,9 @@ class $$ReceiptsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<String?> archiveKey = const Value.absent(),
+                Value<double?> fxRate = const Value.absent(),
+                Value<String?> fxBase = const Value.absent(),
+                Value<DateTime?> decidedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -3803,6 +3999,9 @@ class $$ReceiptsTableTableManager
                 notes: notes,
                 archivedAt: archivedAt,
                 archiveKey: archiveKey,
+                fxRate: fxRate,
+                fxBase: fxBase,
+                decidedAt: decidedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -3835,6 +4034,9 @@ class $$ReceiptsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<String?> archiveKey = const Value.absent(),
+                Value<double?> fxRate = const Value.absent(),
+                Value<String?> fxBase = const Value.absent(),
+                Value<DateTime?> decidedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -3865,6 +4067,9 @@ class $$ReceiptsTableTableManager
                 notes: notes,
                 archivedAt: archivedAt,
                 archiveKey: archiveKey,
+                fxRate: fxRate,
+                fxBase: fxBase,
+                decidedAt: decidedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

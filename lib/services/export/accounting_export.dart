@@ -142,7 +142,7 @@ AccountingFile buildAccountingFile({
   final rows = <List<String>>[];
 
   double? base(Receipt r) {
-    final v = convertWith(perUsd, r.total, r.currency, baseCurrency);
+    final v = receiptToBase(r, r.total, baseCurrency, perUsd);
     if (v == null) skipped++;
     return v == null ? null : (v * 100).roundToDouble() / 100;
   }

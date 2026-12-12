@@ -153,6 +153,7 @@ class ReceiptRepository {
     String? model,
     DateTime? fallbackDate,
     String? partNote,
+    double? Function(double amount, String from, String to)? convert,
   }) async {
     final id = _uuid.v4();
     final currency = x.currency.length == 3 ? x.currency : baseCurrency;
@@ -168,6 +169,8 @@ class ReceiptRepository {
     final issues = x.validate(hasFallbackDate: fallbackDate != null);
     final dup = await findDuplicate(merchant: x.merchant, date: date, total: x.total, currency: currency);
     final itemsSum = x.items.fold<double>(0, (s, i) => s + i.amount);
+    // Freeze today's rate so the base-currency value never drifts.
+    final fxRate = currency == baseCurrency ? 1.0 : convert?.call(1, currency, baseCurrency);
 
     await db.transaction(() async {
       await db
@@ -197,6 +200,8 @@ class ReceiptRepository {
               rawJson: Value(x.rawJson),
               needsReview: Value(issues.isNotEmpty || dup != null),
               duplicateOfId: Value(dup?.id),
+              fxRate: Value(fxRate),
+              fxBase: Value(fxRate == null ? null : baseCurrency),
               notes: Value([?partNote, ...issues].isEmpty ? null : [?partNote, ...issues].join('\n')),
             ),
           );
@@ -232,9 +237,37 @@ class ReceiptRepository {
     return id;
   }
 
-  Future<void> updateReceipt(String id, ReceiptsCompanion changes) => (db.update(
-    db.receipts,
-  )..where((r) => r.id.equals(id))).write(changes.copyWith(updatedAt: Value(DateTime.now())));
+  /// A new currency drops the frozen rate; [freezeRates] sets a fresh one.
+  Future<void> updateReceipt(String id, ReceiptsCompanion changes) {
+    var c = changes.copyWith(updatedAt: Value(DateTime.now()));
+    if (changes.currency.present) c = c.copyWith(fxRate: const Value(null), fxBase: const Value(null));
+    return (db.update(db.receipts)..where((r) => r.id.equals(id))).write(c);
+  }
+
+  /// Gives every receipt a frozen rate into [base]. Receipts with no rate get
+  /// today's (once). Receipts frozen into an older base currency keep their
+  /// frozen value, carried across at today's cross rate. Returns how many changed.
+  Future<int> freezeRates(String base, double? Function(double amount, String from, String to) convert) async {
+    final rows =
+        await (db.select(db.receipts)..where((r) => r.fxRate.isNull() | r.fxBase.isNotValue(base))).get();
+    var n = 0;
+    for (final r in rows) {
+      double? rate;
+      if (r.currency == base) {
+        rate = 1;
+      } else if (r.fxRate != null && r.fxBase != null) {
+        final cross = convert(1, r.fxBase!, base);
+        rate = cross == null ? null : r.fxRate! * cross;
+      } else {
+        rate = convert(1, r.currency, base);
+      }
+      if (rate == null) continue;
+      await (db.update(db.receipts)..where((t) => t.id.equals(r.id)))
+          .write(ReceiptsCompanion(fxRate: Value(rate), fxBase: Value(base)));
+      n++;
+    }
+    return n;
+  }
 
   Future<void> updateItem(int id, ReceiptItemsCompanion changes) =>
       (db.update(db.receiptItems)..where((i) => i.id.equals(id))).write(changes);
@@ -256,10 +289,16 @@ class ReceiptRepository {
   Future<void> setStatusForSubmission(String submissionId, String status) =>
       (db.update(db.receipts)
             ..where((r) => r.submissionId.equals(submissionId) | r.submissionId.like('$submissionId#%')))
-          .write(ReceiptsCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
+          .write(
+            ReceiptsCompanion(
+              status: Value(status),
+              decidedAt: Value(DateTime.now()),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
 
   Future<void> setStatus(String id, String status) =>
-      updateReceipt(id, ReceiptsCompanion(status: Value(status)));
+      updateReceipt(id, ReceiptsCompanion(status: Value(status), decidedAt: Value(DateTime.now())));
 
   Future<void> deleteReceipt(String id) async {
     final r = await (db.select(db.receipts)..where((t) => t.id.equals(id))).getSingleOrNull();

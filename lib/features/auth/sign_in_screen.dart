@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expenses/l10n/l10n.dart';
@@ -44,6 +45,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   });
 
   Future<void> _run(Future<void> Function() job) async {
+    // The keyboard's Done key and the button could both fire: one request only.
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -52,6 +55,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     try {
       await job();
     } on AuthException catch (e) {
+      // A repeat tap can re-send a code that already signed us in.
+      if (_signedInAs(_addr)) {
+        _leave();
+        return;
+      }
       setState(() => _error = _authMessage(e));
     } on FunctionException catch (e) {
       final d = e.details;
@@ -61,6 +69,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  bool _signedInAs(String email) => _sb.auth.currentUser?.email?.toLowerCase() == email;
+
+  /// Leaves the sign-in screen once a session exists, instead of waiting for
+  /// the router to notice the auth event.
+  void _leave() {
+    if (!mounted || _sb.auth.currentUser == null) return;
+    ref.read(localModeProvider.notifier).set(false);
+    context.go('/dashboard');
   }
 
   String _authMessage(AuthException e) {
@@ -86,7 +104,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       setState(() => _error = context.l10n.errEnterPassword);
       return;
     }
-    await _run(() => _sb.auth.signInWithPassword(email: _addr, password: _password.text));
+    await _run(() async {
+      await _sb.auth.signInWithPassword(email: _addr, password: _password.text);
+      _leave();
+    });
   }
 
   Future<void> _sendCode() async {
@@ -120,6 +141,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       } else {
         await _sb.auth.verifyOTP(email: _addr, token: token, type: OtpType.email);
       }
+      _leave();
     });
   }
 
