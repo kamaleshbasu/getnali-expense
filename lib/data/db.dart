@@ -15,6 +15,13 @@ class Receipts extends Table {
   RealColumn get taxTotal => real().withDefault(const Constant(0))();
   RealColumn get tip => real().withDefault(const Constant(0))();
   RealColumn get discount => real().withDefault(const Constant(0))();
+
+  /// True when [discount] came off the items before tax and service charge
+  /// were worked out (taxes are on the discounted amount).
+  BoolColumn get discountBeforeTax => boolean().withDefault(const Constant(false))();
+
+  /// Receipt, invoice, order or transaction number as printed.
+  TextColumn get invoiceNumber => text().nullable()();
   RealColumn get total => real().withDefault(const Constant(0))();
   TextColumn get categoryId => text().nullable()();
   TextColumn get paymentMethod => text().nullable()();
@@ -104,8 +111,11 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'expenses'));
 
+  /// One database file per account on this phone (see dbNameFor).
+  AppDatabase.named(String name) : super(driftDatabase(name: name));
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -122,6 +132,10 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(receipts, receipts.fxRate);
             await m.addColumn(receipts, receipts.fxBase);
             await m.addColumn(receipts, receipts.decidedAt);
+          }
+          if (from < 4) {
+            await m.addColumn(receipts, receipts.discountBeforeTax);
+            await m.addColumn(receipts, receipts.invoiceNumber);
           }
         },
         beforeOpen: (details) async {

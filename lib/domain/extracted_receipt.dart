@@ -49,6 +49,8 @@ class ExtractedReceipt {
     required this.taxes,
     required this.tip,
     required this.discount,
+    this.discountBeforeTax = false,
+    this.invoiceNumber = '',
     required this.total,
     required this.paymentMethod,
     required this.category,
@@ -67,6 +69,10 @@ class ExtractedReceipt {
   final List<ExtractedTax> taxes;
   final double tip;
   final double discount;
+
+  /// The discount came off the items before tax/service charge.
+  final bool discountBeforeTax;
+  final String invoiceNumber;
   final double total;
   final String paymentMethod;
   final String category;
@@ -114,6 +120,8 @@ class ExtractedReceipt {
           .toList(),
       tip: _num(j['tip']),
       discount: _num(j['discount']),
+      discountBeforeTax: (j['discount_timing'] ?? '').toString() == 'before_tax',
+      invoiceNumber: (j['invoice_number'] ?? '').toString().trim(),
       total: _num(j['total']),
       paymentMethod: (j['payment_method'] ?? '').toString(),
       category: (j['category'] ?? '').toString(),
@@ -138,7 +146,9 @@ class ExtractedReceipt {
     }
     if (currency.length != 3) issues.add('Currency unclear.');
     final itemsSum = items.fold<double>(0, (s, i) => s + i.amount);
-    if (items.isNotEmpty && subtotal > 0 && !_close(itemsSum, subtotal)) {
+    // A discount taken before tax may already be out of the printed subtotal.
+    final netOfDiscount = discount > 0 && _close(itemsSum - discount, subtotal);
+    if (items.isNotEmpty && subtotal > 0 && !_close(itemsSum, subtotal) && !netOfDiscount) {
       issues.add(
         "Items add up to ${itemsSum.toStringAsFixed(2)}, "
         "but the subtotal says ${subtotal.toStringAsFixed(2)}.",
@@ -146,10 +156,12 @@ class ExtractedReceipt {
     }
     final base = subtotal > 0 ? subtotal : itemsSum;
     if (base > 0 && total > 0) {
-      final computed = base + taxTotal + tip - discount;
-      // Tax-inclusive receipts (common outside the US) list tax inside the subtotal.
-      final inclusive = base + tip - discount;
-      if (!_close(computed, total) && !_close(inclusive, total)) {
+      // Before or after tax, the arithmetic is the same unless the subtotal
+      // was printed after the discount; tax-inclusive receipts list tax
+      // inside the subtotal.
+      final less = netOfDiscount ? 0 : discount;
+      final candidates = [base + taxTotal + tip - less, base + tip - less];
+      if (!candidates.any((c) => _close(c, total))) {
         issues.add(
           "Subtotal, tax and tip don't add up to the total of "
           "${total.toStringAsFixed(2)}.",
@@ -198,6 +210,8 @@ Map<String, dynamic> _oneReceiptSchema(List<String> categoryNames) {
       'taxes',
       'tip',
       'discount',
+      'discount_timing',
+      'invoice_number',
       'total',
       'payment_method',
       'category',
@@ -243,6 +257,12 @@ Map<String, dynamic> _oneReceiptSchema(List<String> categoryNames) {
       },
       'tip': {'type': 'number'},
       'discount': {'type': 'number', 'description': 'Receipt-level discounts, positive number'},
+      'discount_timing': {
+        'type': 'string',
+        'enum': ['before_tax', 'after_tax'],
+        'description': 'Whether the discount came off before tax/service charge was worked out',
+      },
+      'invoice_number': {'type': 'string', 'description': 'Receipt, invoice, order or transaction number, or empty'},
       'total': {'type': 'number'},
       'payment_method': {'type': 'string'},
       'category': cat,
@@ -272,6 +292,9 @@ For each entry:
 - taxes: each tax line printed (GST, VAT, sales tax; a service charge counts as tax only if labelled tax). If tax is only stated as "included", still list it with its amount.
 - subtotal: printed subtotal; if none, the sum of items. For payments, the same as total.
 - discount: receipt-level discounts as a positive number, 0 if none. Government subsidies and vouchers count as discounts, because the payer didn't pay them: CHAS, Pioneer or Merdeka Generation subsidies, CDC vouchers, SG60 or Climate vouchers, Medifund, and similar schemes in any country. Add them to discount and leave them out of total. Name each one in payment_method with its amount. Cash, cards, NETS, e-wallets, gift cards bought with the payer's own money, and Medisave are payments, not discounts.
+- discount_timing: "before_tax" when the discount comes off the items before tax or service charge is worked out (the tax is on the discounted amount, often shown as items, discount, subtotal, then service charge and GST). "after_tax" when it comes off after tax (vouchers, subsidies, payment discounts), or when there is no discount.
+- subtotal with a before-tax discount: the printed subtotal as it is, whether it is before or after the discount.
+- invoice_number: the receipt, invoice, bill, order or transaction number as printed (for example "INV-10234" or "Receipt #5521"; for payments, the transaction or reference ID). Leave out labels like "No." and "#". Empty if none.
 - total: what the payer actually paid after all discounts, subsidies and vouchers (for example, a bill of 52.32 with a CHAS subsidy of 18.50 has total 33.82).
 - currency: ISO 4217 code from symbols, text or the merchant's country. If it cannot be told, use $baseCurrency.
 - date: as YYYY-MM-DD. Look for it anywhere, including small print near the top or a status line ("on 16 Nov 2026"). Empty string if not shown; do not guess.

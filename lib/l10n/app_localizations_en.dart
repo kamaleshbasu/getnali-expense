@@ -1015,4 +1015,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String notYouSignOut(String email) {
     return 'Not $email? Sign out';
   }
+
+  @override
+  String sentForApproval(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sent $count to $email for approval.',
+      one: 'Sent to $email for approval.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sentAccepted(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count to $email\'s receipts.',
+      one: 'Added to $email\'s receipts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addToOwnerHint => 'Sent to them. They see it as added by you.';
+
+  @override
+  String get addToMineHint => 'Stays on this phone, in your own receipts.';
+
+  @override
+  String get invoiceNumber => 'Invoice no.';
+
+  @override
+  String get discountBeforeTax => 'Discount before tax';
+
+  @override
+  String get discountBeforeTaxHint =>
+      'On when tax and service charge were worked out on the discounted amount.';
+
+  @override
+  String get backUp => 'Back up';
+
+  @override
+  String get backupSubject => 'Receipts backup';
+
+  @override
+  String get backupSaved =>
+      'Backup made. Keep the file somewhere safe, like Drive or email.';
+
+  @override
+  String backupFailed(String error) {
+    return 'Couldn\'t make the backup. $error';
+  }
+
+  @override
+  String get backupNever =>
+      'Never backed up. Uninstalling the app deletes your receipts.';
+
+  @override
+  String backupLast(String date) {
+    return 'Last backup: $date. Saves receipts and images to one file.';
+  }
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get restoreSub =>
+      'Add receipts from a backup file. Ones already here are kept.';
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return 'Restored $added receipts ($skipped were already here).';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return 'Couldn\'t restore. $error';
+  }
+
+  @override
+  String get backupReminderTitle => 'Back up your receipts';
+
+  @override
+  String get backupReminderBody =>
+      'They\'re only on this phone. Without a backup, uninstalling or losing the phone deletes them.';
 }

@@ -108,6 +108,9 @@ class AccountMapping {
   );
 }
 
+/// The printed invoice number, so the books can be matched to the paper.
+String inv(Receipt r) => (r.invoiceNumber ?? '').isEmpty ? '' : ' · #${r.invoiceNumber}';
+
 /// Short, stable reference that links a CSV row to its image in the ZIP.
 String receiptRef(Receipt r) => 'R-${r.id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
 
@@ -200,7 +203,7 @@ AccountingFile buildAccountingFile({
           d,
           money(r.total),
           '',
-          '${cat(r)} · ${merchant(r)}',
+          '${cat(r)} · ${merchant(r)}${inv(r)}',
           '1',
           money(r.total - tax),
           account(r),
@@ -220,7 +223,7 @@ AccountingFile buildAccountingFile({
       for (final r in receipts) {
         final v = base(r);
         if (v == null) continue;
-        rows.add([df.format(r.purchaseDate), '${merchant(r)} · ${cat(r)} · ${receiptRef(r)}', money(-v)]);
+        rows.add([df.format(r.purchaseDate), '${merchant(r)} · ${cat(r)}${inv(r)} · ${receiptRef(r)}', money(-v)]);
       }
 
     case ExportFormat.sage:
@@ -229,7 +232,7 @@ AccountingFile buildAccountingFile({
       for (final r in receipts) {
         final v = base(r);
         if (v == null) continue;
-        rows.add([df.format(r.purchaseDate), receiptRef(r), '${merchant(r)} · ${cat(r)}', money(-v)]);
+        rows.add([df.format(r.purchaseDate), receiptRef(r), '${merchant(r)} · ${cat(r)}${inv(r)}', money(-v)]);
       }
 
     case ExportFormat.zoho:
@@ -335,7 +338,7 @@ Uint8List _holdedJournal(
     if (v == null) continue;
     seq++;
     final d = df.format(r.purchaseDate);
-    final desc = '${merchant(r)} · ${cat(r)} · ${receiptRef(r)}';
+    final desc = '${merchant(r)} · ${cat(r)}${inv(r)} · ${receiptRef(r)}';
     final (dn, dname) = split(account(r));
     final (cn, cname) = split(pay);
     s.appendRow([n(seq.toDouble()), t(d), t(dname), t(dn), n(v), n(0), t(desc), t('Apunte')]);

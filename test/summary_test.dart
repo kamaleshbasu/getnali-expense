@@ -13,6 +13,7 @@ Receipt r(String id, String cur, double total, {double tax = 0, String cat = 'di
       taxTotal: tax,
       tip: 0,
       discount: 0,
+      discountBeforeTax: false,
       total: total,
       categoryId: cat,
       source: 'camera',

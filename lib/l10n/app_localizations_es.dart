@@ -1023,4 +1023,90 @@ class AppLocalizationsEs extends AppLocalizations {
   String notYouSignOut(String email) {
     return '¿No eres $email? Cerrar sesión';
   }
+
+  @override
+  String sentForApproval(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se enviaron $count a $email para su aprobación.',
+      one: 'Enviado a $email para su aprobación.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sentAccepted(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se añadieron $count a los recibos de $email.',
+      one: 'Añadido a los recibos de $email.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addToOwnerHint => 'Se le envía. Lo verá como añadido por ti.';
+
+  @override
+  String get addToMineHint =>
+      'Se queda en este teléfono, en tus propios recibos.';
+
+  @override
+  String get invoiceNumber => 'N.º de factura';
+
+  @override
+  String get discountBeforeTax => 'Descuento antes de impuestos';
+
+  @override
+  String get discountBeforeTaxHint =>
+      'Actívalo si los impuestos y el cargo por servicio se calcularon sobre el importe con descuento.';
+
+  @override
+  String get backUp => 'Copia de seguridad';
+
+  @override
+  String get backupSubject => 'Copia de seguridad de recibos';
+
+  @override
+  String get backupSaved =>
+      'Copia creada. Guarda el archivo en un lugar seguro, como Drive o el correo.';
+
+  @override
+  String backupFailed(String error) {
+    return 'No se pudo crear la copia. $error';
+  }
+
+  @override
+  String get backupNever => 'Sin copia. Desinstalar la app borra tus recibos.';
+
+  @override
+  String backupLast(String date) {
+    return 'Última copia: $date. Guarda recibos e imágenes en un archivo.';
+  }
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get restoreSub =>
+      'Añade recibos desde una copia. Los que ya están se conservan.';
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return 'Se restauraron $added recibos ($skipped ya estaban).';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return 'No se pudo restaurar. $error';
+  }
+
+  @override
+  String get backupReminderTitle => 'Haz una copia de tus recibos';
+
+  @override
+  String get backupReminderBody =>
+      'Solo están en este teléfono. Sin copia, desinstalar la app o perder el teléfono los borra.';
 }

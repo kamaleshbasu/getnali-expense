@@ -117,8 +117,21 @@ class ReceiptRepository {
     required DateTime date,
     required double total,
     required String currency,
+    String? invoiceNumber,
     String? excludeId,
   }) async {
+    final inv = _normalise(invoiceNumber ?? '');
+    final m = _normalise(merchant);
+    // Same merchant and same invoice number is a duplicate on any date.
+    if (inv.isNotEmpty) {
+      final same = await (db.select(db.receipts)
+            ..where((r) => r.status.equals('accepted') & r.invoiceNumber.isNotNull()))
+          .get();
+      for (final c in same) {
+        if (c.id == excludeId) continue;
+        if (_normalise(c.invoiceNumber!) == inv && (m.isEmpty || _normalise(c.merchant) == m)) return c;
+      }
+    }
     final day = DateTime(date.year, date.month, date.day);
     final candidates =
         await (db.select(db.receipts)..where(
@@ -129,9 +142,11 @@ class ReceiptRepository {
                   r.status.equals('accepted'),
             ))
             .get();
-    final m = _normalise(merchant);
     for (final c in candidates) {
       if (c.id == excludeId) continue;
+      // Two different invoice numbers are two different receipts.
+      final cInv = _normalise(c.invoiceNumber ?? '');
+      if (inv.isNotEmpty && cInv.isNotEmpty && cInv != inv) continue;
       final sameMerchant = m.isEmpty || _normalise(c.merchant) == m;
       final closeTotal = (c.total - total).abs() <= (total.abs() * 0.01).clamp(0.01, 1e9);
       if (sameMerchant && closeTotal) return c;
@@ -167,7 +182,13 @@ class ReceiptRepository {
     }
 
     final issues = x.validate(hasFallbackDate: fallbackDate != null);
-    final dup = await findDuplicate(merchant: x.merchant, date: date, total: x.total, currency: currency);
+    final dup = await findDuplicate(
+      merchant: x.merchant,
+      date: date,
+      total: x.total,
+      currency: currency,
+      invoiceNumber: x.invoiceNumber,
+    );
     final itemsSum = x.items.fold<double>(0, (s, i) => s + i.amount);
     // Freeze today's rate so the base-currency value never drifts.
     final fxRate = currency == baseCurrency ? 1.0 : convert?.call(1, currency, baseCurrency);
@@ -185,6 +206,8 @@ class ReceiptRepository {
               taxTotal: Value(roundMoney(x.taxTotal, currency)),
               tip: Value(roundMoney(x.tip, currency)),
               discount: Value(roundMoney(x.discount, currency)),
+              discountBeforeTax: Value(x.discountBeforeTax && x.discount > 0),
+              invoiceNumber: Value(x.invoiceNumber.isEmpty ? null : x.invoiceNumber),
               total: Value(roundMoney(x.total, currency)),
               categoryId: Value(catId(x.category) ?? 'other'),
               paymentMethod: Value(x.paymentMethod.isEmpty ? null : x.paymentMethod),

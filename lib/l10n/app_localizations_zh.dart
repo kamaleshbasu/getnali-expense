@@ -961,4 +961,83 @@ class AppLocalizationsZh extends AppLocalizations {
   String notYouSignOut(String email) {
     return '不是 $email？退出登录';
   }
+
+  @override
+  String sentForApproval(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已向 $email 发送 $count 个，等待批准。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sentAccepted(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个添加到 $email 的收据。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addToOwnerHint => '发送给对方，显示为由你添加。';
+
+  @override
+  String get addToMineHint => '保存在此手机上你自己的收据中。';
+
+  @override
+  String get invoiceNumber => '发票号';
+
+  @override
+  String get discountBeforeTax => '税前折扣';
+
+  @override
+  String get discountBeforeTaxHint => '如果税费和服务费是按折后金额计算的，请打开。';
+
+  @override
+  String get backUp => '备份';
+
+  @override
+  String get backupSubject => '收据备份';
+
+  @override
+  String get backupSaved => '备份已创建。请把文件保存在安全的地方，例如云盘或邮件。';
+
+  @override
+  String backupFailed(String error) {
+    return '无法创建备份。$error';
+  }
+
+  @override
+  String get backupNever => '从未备份。卸载应用会删除你的收据。';
+
+  @override
+  String backupLast(String date) {
+    return '上次备份：$date。将收据和图片保存为一个文件。';
+  }
+
+  @override
+  String get restore => '恢复';
+
+  @override
+  String get restoreSub => '从备份文件添加收据。已有的保持不变。';
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return '已恢复 $added 张收据（$skipped 张已存在）。';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return '无法恢复。$error';
+  }
+
+  @override
+  String get backupReminderTitle => '备份你的收据';
+
+  @override
+  String get backupReminderBody => '收据只保存在此手机上。没有备份时，卸载或丢失手机会删除它们。';
 }

@@ -90,6 +90,12 @@ class _Body extends ConsumerWidget {
     final converted = receiptToBase(r, r.total, base, ref.watch(fxProvider).rates);
 
     Future<void> save(ReceiptsCompanion c) => _repo(ref).updateReceipt(r.id, c);
+    final discountRow = _AmountRow(
+      context.l10n.discount,
+      r.discount,
+      cur,
+      (v) => save(ReceiptsCompanion(discount: Value(v))),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -220,6 +226,16 @@ class _Body extends ConsumerWidget {
                     if (v != null) await save(ReceiptsCompanion(paymentMethod: Value(v)));
                   },
                 ),
+                _EditRow(
+                  label: context.l10n.invoiceNumber,
+                  value: r.invoiceNumber ?? '—',
+                  onTap: () async {
+                    final v = await _text(context, context.l10n.invoiceNumber, r.invoiceNumber ?? '');
+                    if (v != null) {
+                      await save(ReceiptsCompanion(invoiceNumber: Value(v.trim().isEmpty ? null : v.trim())));
+                    }
+                  },
+                ),
                 if (r.uploadedByEmail != null)
                   _EditRow(label: context.l10n.addedBy, value: r.uploadedByEmail!),
               ],
@@ -288,6 +304,9 @@ class _Body extends ConsumerWidget {
           child: Card(
             child: Column(
               children: [
+                // A discount taken before tax sits above the subtotal, so the
+                // rows read top to bottom the way the receipt worked it out.
+                if (r.discount != 0 && r.discountBeforeTax) discountRow,
                 _AmountRow(
                   context.l10n.subtotal,
                   r.subtotal,
@@ -310,13 +329,7 @@ class _Body extends ConsumerWidget {
                 ),
                 if (r.tip != 0)
                   _AmountRow(context.l10n.tip, r.tip, cur, (v) => save(ReceiptsCompanion(tip: Value(v)))),
-                if (r.discount != 0)
-                  _AmountRow(
-                    context.l10n.discount,
-                    r.discount,
-                    cur,
-                    (v) => save(ReceiptsCompanion(discount: Value(v))),
-                  ),
+                if (r.discount != 0 && !r.discountBeforeTax) discountRow,
                 _AmountRow(
                   context.l10n.total,
                   r.total,
@@ -324,6 +337,14 @@ class _Body extends ConsumerWidget {
                   (v) => save(ReceiptsCompanion(total: Value(v))),
                   strong: true,
                 ),
+                if (r.discount != 0)
+                  SwitchListTile(
+                    dense: true,
+                    title: Text(context.l10n.discountBeforeTax),
+                    subtitle: Text(context.l10n.discountBeforeTaxHint),
+                    value: r.discountBeforeTax,
+                    onChanged: (v) => save(ReceiptsCompanion(discountBeforeTax: Value(v))),
+                  ),
               ],
             ),
           ),

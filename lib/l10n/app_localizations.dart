@@ -1796,6 +1796,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not {email}? Sign out'**
   String notYouSignOut(String email);
+
+  /// No description provided for @sentForApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Sent to {email} for approval.} other{Sent {count} to {email} for approval.}}'**
+  String sentForApproval(int count, String email);
+
+  /// No description provided for @sentAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added to {email}\'s receipts.} other{Added {count} to {email}\'s receipts.}}'**
+  String sentAccepted(int count, String email);
+
+  /// No description provided for @addToOwnerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to them. They see it as added by you.'**
+  String get addToOwnerHint;
+
+  /// No description provided for @addToMineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays on this phone, in your own receipts.'**
+  String get addToMineHint;
+
+  /// No description provided for @invoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice no.'**
+  String get invoiceNumber;
+
+  /// No description provided for @discountBeforeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount before tax'**
+  String get discountBeforeTax;
+
+  /// No description provided for @discountBeforeTaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On when tax and service charge were worked out on the discounted amount.'**
+  String get discountBeforeTaxHint;
+
+  /// No description provided for @backUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up'**
+  String get backUp;
+
+  /// No description provided for @backupSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts backup'**
+  String get backupSubject;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup made. Keep the file somewhere safe, like Drive or email.'**
+  String get backupSaved;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the backup. {error}'**
+  String backupFailed(String error);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never backed up. Uninstalling the app deletes your receipts.'**
+  String get backupNever;
+
+  /// No description provided for @backupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}. Saves receipts and images to one file.'**
+  String backupLast(String date);
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @restoreSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipts from a backup file. Ones already here are kept.'**
+  String get restoreSub;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {added} receipts ({skipped} were already here).'**
+  String restoreDone(int added, int skipped);
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore. {error}'**
+  String restoreFailed(String error);
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your receipts'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re only on this phone. Without a backup, uninstalling or losing the phone deletes them.'**
+  String get backupReminderBody;
 }
 
 class _AppLocalizationsDelegate

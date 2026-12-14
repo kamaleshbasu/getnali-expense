@@ -972,4 +972,83 @@ class AppLocalizationsJa extends AppLocalizations {
   String notYouSignOut(String email) {
     return '$email ではありませんか？サインアウト';
   }
+
+  @override
+  String sentForApproval(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$email に$count件送信しました。承認待ちです。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sentAccepted(int count, String email) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$email のレシートに$count件追加しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addToOwnerHint => '相手に送信されます。あなたが追加したと表示されます。';
+
+  @override
+  String get addToMineHint => 'この端末のあなたのレシートに保存されます。';
+
+  @override
+  String get invoiceNumber => '請求書番号';
+
+  @override
+  String get discountBeforeTax => '税計算前の割引';
+
+  @override
+  String get discountBeforeTaxHint => '税とサービス料が割引後の金額で計算されている場合はオンにします。';
+
+  @override
+  String get backUp => 'バックアップ';
+
+  @override
+  String get backupSubject => 'レシートのバックアップ';
+
+  @override
+  String get backupSaved => 'バックアップを作成しました。ドライブやメールなど安全な場所に保存してください。';
+
+  @override
+  String backupFailed(String error) {
+    return 'バックアップを作成できませんでした。$error';
+  }
+
+  @override
+  String get backupNever => 'バックアップがありません。アプリを削除するとレシートも消えます。';
+
+  @override
+  String backupLast(String date) {
+    return '前回のバックアップ：$date。レシートと画像を1つのファイルに保存します。';
+  }
+
+  @override
+  String get restore => '復元';
+
+  @override
+  String get restoreSub => 'バックアップからレシートを追加します。既存のものはそのままです。';
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return '$added件のレシートを復元しました（$skipped件は既にありました）。';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return '復元できませんでした。$error';
+  }
+
+  @override
+  String get backupReminderTitle => 'レシートをバックアップ';
+
+  @override
+  String get backupReminderBody => 'レシートはこの端末にしかありません。バックアップがないと、削除や紛失で失われます。';
 }

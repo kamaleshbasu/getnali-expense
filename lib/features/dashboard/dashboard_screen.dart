@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../data/db.dart';
 import '../../domain/summary.dart';
 import '../../providers.dart';
+import '../settings/backup_tiles.dart';
 import '../../widgets/common.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -52,6 +53,7 @@ class DashboardScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
+                const BackupReminder(),
                 Row(
                   children: [
                     IconButton(
