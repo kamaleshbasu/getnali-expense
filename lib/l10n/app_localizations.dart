@@ -1910,6 +1910,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They\'re only on this phone. Without a backup, uninstalling or losing the phone deletes them.'**
   String get backupReminderBody;
+
+  /// No description provided for @storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storage;
+
+  /// No description provided for @whereReceiptsLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your receipts are kept'**
+  String get whereReceiptsLive;
+
+  /// No description provided for @storagePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone (free)'**
+  String get storagePhone;
+
+  /// No description provided for @storagePhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves your phone. Back up to a file to move to a new phone.'**
+  String get storagePhoneBody;
+
+  /// No description provided for @storageCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud (paid)'**
+  String get storageCloud;
+
+  /// No description provided for @storageCloudBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts and images sync to every phone you sign in on. From US\$2.99 a month.'**
+  String get storageCloudBody;
+
+  /// No description provided for @storageCloudSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use Cloud.'**
+  String get storageCloudSignIn;
+
+  /// No description provided for @cloudPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud plans'**
+  String get cloudPlans;
+
+  /// No description provided for @cloudChangePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get cloudChangePlan;
+
+  /// No description provided for @cloudTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud {gb} GB'**
+  String cloudTier(int gb);
+
+  /// No description provided for @perMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} a month'**
+  String perMonth(String price);
+
+  /// No description provided for @subscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get subscribe;
+
+  /// No description provided for @upgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get upgrade;
+
+  /// No description provided for @downgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Downgrade'**
+  String get downgrade;
+
+  /// No description provided for @currentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get currentPlan;
+
+  /// No description provided for @downgradeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A downgrade starts at your next renewal. If you\'re over 5 GB then, nothing is deleted, but new uploads pause.'**
+  String get downgradeNote;
+
+  /// No description provided for @storeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available right now. Try again later.'**
+  String get storeUnavailable;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @manageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get manageSubscription;
+
+  /// No description provided for @manageSubscriptionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel or change it in the App Store or Google Play.'**
+  String get manageSubscriptionSub;
+
+  /// No description provided for @cloudUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud storage'**
+  String get cloudUsageTitle;
+
+  /// No description provided for @cloudUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {total} used'**
+  String cloudUsage(String used, String total);
+
+  /// No description provided for @cloudNearlyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud storage is nearly full. Upgrade to 20 GB to keep syncing images.'**
+  String get cloudNearlyFull;
+
+  /// No description provided for @cloudFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud storage is full. New images stay on this phone until you upgrade or free up space.'**
+  String get cloudFull;
+
+  /// No description provided for @cloudPickPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a Cloud plan below first.'**
+  String get cloudPickPlan;
+
+  /// No description provided for @cloudActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud is active. Syncing your receipts…'**
+  String get cloudActive;
+
+  /// No description provided for @cloudSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts synced.'**
+  String get cloudSynced;
+
+  /// No description provided for @cloudSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. {error}'**
+  String cloudSyncFailed(String error);
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase pending. Cloud turns on when the store confirms it.'**
+  String get purchasePending;
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase didn\'t go through. {error}'**
+  String purchaseFailed(String error);
+
+  /// No description provided for @cloudOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep receipts on this phone only?'**
+  String get cloudOffTitle;
+
+  /// No description provided for @cloudOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Images stored only in the cloud are downloaded to this phone first. Then the cloud copy is deleted, and other phones stop syncing. Your subscription isn\'t cancelled: do that in Manage subscription.'**
+  String get cloudOffBody;
+
+  /// No description provided for @cloudOffConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete cloud copy'**
+  String get cloudOffConfirm;
+
+  /// No description provided for @cloudOffDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts are now kept on this phone only. Remember to back up.'**
+  String get cloudOffDone;
+
+  /// No description provided for @cloudLapsedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Cloud plan has ended'**
+  String get cloudLapsedTitle;
+
+  /// No description provided for @cloudLapsedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file.'**
+  String get cloudLapsedBody;
 }
 
 class _AppLocalizationsDelegate

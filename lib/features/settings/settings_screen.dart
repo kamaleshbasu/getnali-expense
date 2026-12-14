@@ -68,6 +68,15 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
+                    leading: Icon(ref.watch(storageModeProvider) == 'cloud' ? Icons.cloud_done_outlined : Icons.smartphone),
+                    title: Text(context.l10n.storage),
+                    subtitle: Text(
+                      ref.watch(storageModeProvider) == 'cloud' ? context.l10n.storageCloud : context.l10n.storagePhone,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/storage'),
+                  ),
+                  ListTile(
                     leading: const Icon(Icons.category_outlined),
                     title: Text(context.l10n.categories),
                     trailing: const Icon(Icons.chevron_right),

@@ -1051,4 +1051,126 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupReminderBody => 'レシートはこの端末にしかありません。バックアップがないと、削除や紛失で失われます。';
+
+  @override
+  String get storage => '保存先';
+
+  @override
+  String get whereReceiptsLive => 'レシートの保存先';
+
+  @override
+  String get storagePhone => 'この端末（無料）';
+
+  @override
+  String get storagePhoneBody => 'データは端末の外に出ません。機種変更はバックアップファイルで行います。';
+
+  @override
+  String get storageCloud => 'クラウド（有料）';
+
+  @override
+  String get storageCloudBody => 'サインインしたすべての端末でレシートと画像を同期します。月額US\$2.99から。';
+
+  @override
+  String get storageCloudSignIn => 'クラウドを使うにはサインインしてください。';
+
+  @override
+  String get cloudPlans => 'クラウドプラン';
+
+  @override
+  String get cloudChangePlan => 'ご利用中のプラン';
+
+  @override
+  String cloudTier(int gb) {
+    return 'クラウド $gb GB';
+  }
+
+  @override
+  String perMonth(String price) {
+    return '月額 $price';
+  }
+
+  @override
+  String get subscribe => '購読する';
+
+  @override
+  String get upgrade => 'アップグレード';
+
+  @override
+  String get downgrade => 'ダウングレード';
+
+  @override
+  String get currentPlan => '利用中';
+
+  @override
+  String get downgradeNote =>
+      'ダウングレードは次回の更新時に適用されます。その時点で5GBを超えていても削除はされませんが、新しいアップロードは停止します。';
+
+  @override
+  String get storeUnavailable => '現在ストアを利用できません。後でもう一度お試しください。';
+
+  @override
+  String get restorePurchases => '購入を復元';
+
+  @override
+  String get manageSubscription => 'サブスクリプションを管理';
+
+  @override
+  String get manageSubscriptionSub => 'App StoreまたはGoogle Playで解約・変更できます。';
+
+  @override
+  String get cloudUsageTitle => 'クラウドの容量';
+
+  @override
+  String cloudUsage(String used, String total) {
+    return '$total 中 $used 使用';
+  }
+
+  @override
+  String get cloudNearlyFull =>
+      'クラウドの容量がほぼいっぱいです。画像の同期を続けるには20GBにアップグレードしてください。';
+
+  @override
+  String get cloudFull => 'クラウドの容量がいっぱいです。アップグレードするか空きを作るまで、新しい画像は端末に保存されます。';
+
+  @override
+  String get cloudPickPlan => 'まず下からクラウドプランを選んでください。';
+
+  @override
+  String get cloudActive => 'クラウドが有効になりました。レシートを同期しています…';
+
+  @override
+  String get cloudSynced => 'レシートを同期しました。';
+
+  @override
+  String cloudSyncFailed(String error) {
+    return '同期できませんでした。$error';
+  }
+
+  @override
+  String get purchasePending => '購入処理中です。ストアで確認されるとクラウドが有効になります。';
+
+  @override
+  String purchaseFailed(String error) {
+    return '購入できませんでした。$error';
+  }
+
+  @override
+  String get cloudOffTitle => 'レシートをこの端末だけに保存しますか？';
+
+  @override
+  String get cloudOffBody =>
+      'クラウドにしかない画像をまずこの端末にダウンロードし、その後クラウドのコピーを削除します。他の端末との同期も止まります。サブスクリプションは解約されないので、「サブスクリプションを管理」で解約してください。';
+
+  @override
+  String get cloudOffConfirm => 'クラウドのコピーを削除';
+
+  @override
+  String get cloudOffDone => 'レシートはこの端末だけに保存されます。バックアップをお忘れなく。';
+
+  @override
+  String get cloudLapsedTitle => 'クラウドプランが終了しました';
+
+  @override
+  String get cloudLapsedBody =>
+      '同期は停止しました。この端末のレシートは安全です。クラウドのコピーはプラン終了の30日後に削除されます。更新するか、ファイルにバックアップしてください。';
 }

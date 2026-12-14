@@ -8,12 +8,20 @@ import '../../providers.dart';
 import '../../widgets/common.dart';
 import '../settings/ai_settings.dart';
 
-class OnboardingScreen extends ConsumerWidget {
+class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
   final VoidCallback onDone;
+  @override
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  /// Where receipts live: chosen at set-up, changeable in Settings → Storage.
+  String _storage = 'phone';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final signedIn = ref.watch(dbAccountProvider) != 'local';
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -33,11 +41,39 @@ class OnboardingScreen extends ConsumerWidget {
             const CurrencyField(),
             const SizedBox(height: 8),
             Text(context.l10n.baseCurrencyNote, style: const TextStyle(color: Samipe.muted, fontSize: 13)),
+            const SizedBox(height: 24),
+            Text(context.l10n.whereReceiptsLive, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Card(
+              margin: EdgeInsets.zero,
+              child: RadioGroup<String>(
+                groupValue: _storage,
+                onChanged: (v) => setState(() => _storage = v ?? 'phone'),
+                child: Column(
+                  children: [
+                    RadioListTile<String>(
+                      value: 'phone',
+                      title: Text(context.l10n.storagePhone),
+                      subtitle: Text(context.l10n.storagePhoneBody),
+                    ),
+                    RadioListTile<String>(
+                      value: 'cloud',
+                      enabled: signedIn,
+                      title: Text(context.l10n.storageCloud),
+                      subtitle: Text(signedIn ? context.l10n.storageCloudBody : context.l10n.storageCloudSignIn),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 32),
             FilledButton(
               onPressed: () async {
+                final router = GoRouter.of(context);
                 await ref.read(sharedPrefsProvider).setBool('onboarded', true);
-                onDone();
+                widget.onDone();
+                // Cloud needs a plan first: open Storage to pick one.
+                if (_storage == 'cloud') Future.microtask(() => router.push('/storage'));
               },
               child: Text(context.l10n.startScanning),
             ),

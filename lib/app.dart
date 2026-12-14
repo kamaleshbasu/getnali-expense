@@ -21,6 +21,7 @@ import 'features/receipts/receipts_list_screen.dart';
 import 'features/review/sharing_screen.dart';
 import 'features/settings/categories_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/settings/storage_screen.dart';
 import 'providers.dart';
 import 'services/export/accounting_export.dart';
 import 'services/fx_service.dart';
@@ -43,6 +44,14 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
     WidgetsBinding.instance.addObserver(this);
     _fxTimer = Timer.periodic(FxService.refreshEvery, (_) => _refreshFx());
     _refreshFx();
+    // A local change (new, edited or deleted receipt) syncs a few seconds later.
+    ref.listenManual(allReceiptsProvider, (_, _) {
+      if (ref.read(storageModeProvider) != 'cloud') return;
+      _cloudDebounce?.cancel();
+      _cloudDebounce = Timer(const Duration(seconds: 5), _syncCloud);
+    });
+    // Purchases finished while the app was closed are replayed here.
+    ref.listenManual(storeProvider, (_, _) {}, fireImmediately: true);
     ref.listenManual(authStateProvider, (_, next) {
       _refresh.value++;
       if (next.value?.session != null) {
@@ -59,6 +68,7 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _fxTimer?.cancel();
+    _cloudDebounce?.cancel();
     super.dispose();
   }
 
@@ -67,6 +77,7 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
     if (state == AppLifecycleState.resumed) {
       _refreshFx();
       _syncShared();
+      _syncCloud();
     }
   }
 
@@ -86,6 +97,22 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
     } catch (_) {}
     ref.invalidate(sharedWithMeProvider);
     _syncShared();
+    _syncCloud();
+  }
+
+  Timer? _cloudDebounce;
+
+  /// Cloud plan only: push local changes and pull other phones' changes.
+  Future<void> _syncCloud() async {
+    if (ref.read(storageModeProvider) != 'cloud') return;
+    final sync = ref.read(cloudSyncProvider);
+    if (sync == null) return;
+    try {
+      await sync.sync();
+    } catch (_) {
+      // Offline or plan lapsed: try again next time.
+    }
+    ref.invalidate(cloudUsageProvider);
   }
 
   Future<void> _syncShared() async {
@@ -148,6 +175,7 @@ class _ExpensesAppState extends ConsumerState<ExpensesApp> with WidgetsBindingOb
           ),
       GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/archive', builder: (_, _) => const ArchiveScreen()),
+      GoRoute(path: '/storage', builder: (_, _) => const StorageScreen()),
     ],
   );
 

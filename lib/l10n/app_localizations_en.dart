@@ -1101,4 +1101,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'They\'re only on this phone. Without a backup, uninstalling or losing the phone deletes them.';
+
+  @override
+  String get storage => 'Storage';
+
+  @override
+  String get whereReceiptsLive => 'Where your receipts are kept';
+
+  @override
+  String get storagePhone => 'On this phone (free)';
+
+  @override
+  String get storagePhoneBody =>
+      'Nothing leaves your phone. Back up to a file to move to a new phone.';
+
+  @override
+  String get storageCloud => 'Cloud (paid)';
+
+  @override
+  String get storageCloudBody =>
+      'Receipts and images sync to every phone you sign in on. From US\$2.99 a month.';
+
+  @override
+  String get storageCloudSignIn => 'Sign in to use Cloud.';
+
+  @override
+  String get cloudPlans => 'Cloud plans';
+
+  @override
+  String get cloudChangePlan => 'Your plan';
+
+  @override
+  String cloudTier(int gb) {
+    return 'Cloud $gb GB';
+  }
+
+  @override
+  String perMonth(String price) {
+    return '$price a month';
+  }
+
+  @override
+  String get subscribe => 'Subscribe';
+
+  @override
+  String get upgrade => 'Upgrade';
+
+  @override
+  String get downgrade => 'Downgrade';
+
+  @override
+  String get currentPlan => 'Current';
+
+  @override
+  String get downgradeNote =>
+      'A downgrade starts at your next renewal. If you\'re over 5 GB then, nothing is deleted, but new uploads pause.';
+
+  @override
+  String get storeUnavailable =>
+      'The store isn\'t available right now. Try again later.';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get manageSubscription => 'Manage subscription';
+
+  @override
+  String get manageSubscriptionSub =>
+      'Cancel or change it in the App Store or Google Play.';
+
+  @override
+  String get cloudUsageTitle => 'Cloud storage';
+
+  @override
+  String cloudUsage(String used, String total) {
+    return '$used of $total used';
+  }
+
+  @override
+  String get cloudNearlyFull =>
+      'Your cloud storage is nearly full. Upgrade to 20 GB to keep syncing images.';
+
+  @override
+  String get cloudFull =>
+      'Your cloud storage is full. New images stay on this phone until you upgrade or free up space.';
+
+  @override
+  String get cloudPickPlan => 'Pick a Cloud plan below first.';
+
+  @override
+  String get cloudActive => 'Cloud is active. Syncing your receipts…';
+
+  @override
+  String get cloudSynced => 'Receipts synced.';
+
+  @override
+  String cloudSyncFailed(String error) {
+    return 'Couldn\'t sync. $error';
+  }
+
+  @override
+  String get purchasePending =>
+      'Purchase pending. Cloud turns on when the store confirms it.';
+
+  @override
+  String purchaseFailed(String error) {
+    return 'Purchase didn\'t go through. $error';
+  }
+
+  @override
+  String get cloudOffTitle => 'Keep receipts on this phone only?';
+
+  @override
+  String get cloudOffBody =>
+      'Images stored only in the cloud are downloaded to this phone first. Then the cloud copy is deleted, and other phones stop syncing. Your subscription isn\'t cancelled: do that in Manage subscription.';
+
+  @override
+  String get cloudOffConfirm => 'Delete cloud copy';
+
+  @override
+  String get cloudOffDone =>
+      'Receipts are now kept on this phone only. Remember to back up.';
+
+  @override
+  String get cloudLapsedTitle => 'Your Cloud plan has ended';
+
+  @override
+  String get cloudLapsedBody =>
+      'Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file.';
 }
