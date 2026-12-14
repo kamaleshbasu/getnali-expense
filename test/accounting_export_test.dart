@@ -14,6 +14,7 @@ Receipt r(String id, String cur, double total, {double tax = 0, String merchant 
       taxTotal: tax,
       tip: 0,
       discount: 0,
+      discountBeforeTax: false,
       total: total,
       categoryId: 'dining',
       source: 'camera',

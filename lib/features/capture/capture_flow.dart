@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme.dart';
 import '../../data/receipt_repository.dart';
@@ -31,14 +32,25 @@ class _Picked {
 /// Add-receipt flow: pick a source, pick a destination, read and save.
 /// Photos and files can be picked several at a time.
 Future<void> startCapture(BuildContext context, WidgetRef ref) async {
-  final shared = ref.read(sharedWithMeProvider).value ?? const <Ledger>[];
+  // Wait for the list of accounts I've been invited into. Reading `.value`
+  // returned nothing until the Sharing tab had been opened, so invited users
+  // never saw the "Add to" choice and their receipts stayed on their phone.
+  final shared = await ref
+      .read(sharedWithMeProvider.future)
+      .timeout(const Duration(seconds: 6))
+      .catchError((_) => const <Ledger>[]);
+  if (!context.mounted) return;
+  final prefs = ref.read(sharedPrefsProvider);
   final result = await showModalBottomSheet<(_Source, Ledger?)>(
     context: context,
     showDragHandle: true,
-    builder: (_) => _CaptureSheet(shared: shared),
+    isScrollControlled: true,
+    builder: (_) => _CaptureSheet(shared: shared, initial: _initialTarget(prefs, shared)),
   );
   if (result == null || !context.mounted) return;
   final (source, ledger) = result;
+  await prefs.setString(_targetKey, ledger?.id ?? _mine);
+  if (!context.mounted) return;
 
   final picked = await _pick(context, source);
   if (picked.isEmpty || !context.mounted) return;
@@ -48,6 +60,18 @@ Future<void> startCapture(BuildContext context, WidgetRef ref) async {
     return;
   }
   await _extractAll(context, ref, picked);
+}
+
+const _targetKey = 'capture.target';
+const _mine = 'me';
+
+/// Last destination used; an invited user starts on the account they were
+/// invited into, because that's what they're usually here to do.
+Ledger? _initialTarget(SharedPreferences prefs, List<Ledger> shared) {
+  if (shared.isEmpty) return null;
+  final last = prefs.getString(_targetKey);
+  if (last == _mine) return null;
+  return shared.firstWhere((l) => l.id == last, orElse: () => shared.first);
 }
 
 Future<_Picked?> _x(XFile x, String source) async => _Picked(
@@ -208,18 +232,20 @@ Future<void> _submitToLedger(BuildContext context, WidgetRef ref, Ledger ledger,
   final collab = ref.read(collabProvider);
   if (collab == null) return;
   var sent = 0;
+  var pending = false;
   try {
     for (final f in files) {
       final doc = await ExtractionService.prepare(f.bytes, f.mime);
-      await collab.submit(ledger.id, doc.bytes, doc.mimeType);
+      final status = await collab.submit(ledger.id, doc.bytes, doc.mimeType);
+      if (status == 'pending') pending = true;
       sent++;
     }
+    ref.invalidate(mySubmissionsProvider);
     if (context.mounted) {
+      final l = context.l10n;
       showSnack(
         context,
-        sent == 1
-            ? context.l10n.sentTo(ledger.ownerEmail)
-            : context.l10n.sentCountTo(sent, ledger.ownerEmail),
+        pending ? l.sentForApproval(sent, ledger.ownerEmail) : l.sentAccepted(sent, ledger.ownerEmail),
       );
     }
   } catch (e) {
@@ -240,52 +266,70 @@ Future<bool?> _askConsent(BuildContext context, LlmProvider p) => showDialog<boo
 );
 
 class _CaptureSheet extends StatefulWidget {
-  const _CaptureSheet({required this.shared});
+  const _CaptureSheet({required this.shared, required this.initial});
   final List<Ledger> shared;
+  final Ledger? initial;
   @override
   State<_CaptureSheet> createState() => _CaptureSheetState();
 }
 
 class _CaptureSheetState extends State<_CaptureSheet> {
-  Ledger? _target;
+  late Ledger? _target = widget.initial;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l10n.addAReceipt, style: Samipe.display(24)),
+            Text(l.addAReceipt, style: Samipe.display(24)),
             if (widget.shared.isNotEmpty) ...[
               const SizedBox(height: 12),
-              DropdownButtonFormField<Ledger?>(
-                initialValue: _target,
-                decoration: InputDecoration(labelText: context.l10n.addTo),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(context.l10n.myReceipts)),
-                  for (final l in widget.shared)
-                    DropdownMenuItem(value: l, child: Text(context.l10n.ownersReceipts(l.ownerEmail))),
-                ],
-                onChanged: (v) => setState(() => _target = v),
+              Text(l.addTo, style: Theme.of(context).textTheme.labelLarge),
+              const SizedBox(height: 4),
+              Card(
+                margin: EdgeInsets.zero,
+                child: RadioGroup<String>(
+                  groupValue: _target?.id ?? _mine,
+                  onChanged: (v) => setState(
+                    () => _target = v == _mine ? null : widget.shared.firstWhere((x) => x.id == v),
+                  ),
+                  child: Column(
+                    children: [
+                      for (final x in widget.shared)
+                        RadioListTile<String>(
+                          value: x.id,
+                          title: Text(l.ownersReceipts(x.ownerEmail)),
+                          subtitle: Text(l.addToOwnerHint),
+                        ),
+                      RadioListTile<String>(
+                        value: _mine,
+                        title: Text(l.myReceipts),
+                        subtitle: Text(l.addToMineHint),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+              const SizedBox(height: 8),
             ],
-            const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(context.l10n.takePhoto),
+              title: Text(l.takePhoto),
               onTap: () => Navigator.pop(context, (_Source.camera, _target)),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: Text(context.l10n.choosePhotos),
+              title: Text(l.choosePhotos),
               onTap: () => Navigator.pop(context, (_Source.library, _target)),
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: Text(context.l10n.importFiles),
+              title: Text(l.importFiles),
               onTap: () => Navigator.pop(context, (_Source.file, _target)),
             ),
           ],

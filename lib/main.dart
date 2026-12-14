@@ -20,14 +20,14 @@ Future<void> main() async {
   }
 
   final prefs = await SharedPreferences.getInstance();
-  final db = AppDatabase();
-  final fx = FxService(db, SettingsStore(prefs));
+  // Exchange rates are shared by every account on the phone, so they have
+  // their own small database; receipts are opened per account (dbProvider).
+  final fx = FxService(AppDatabase.named('fx'), SettingsStore(prefs));
   await fx.init();
 
   runApp(ProviderScope(
     overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
-      dbProvider.overrideWithValue(db),
       fxProvider.overrideWithValue(fx),
     ],
     child: const ExpensesApp(),

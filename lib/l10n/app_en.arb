@@ -645,5 +645,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sentForApproval": "{count, plural, =1{Sent to {email} for approval.} other{Sent {count} to {email} for approval.}}",
+  "@sentForApproval": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sentAccepted": "{count, plural, =1{Added to {email}'s receipts.} other{Added {count} to {email}'s receipts.}}",
+  "@sentAccepted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "addToOwnerHint": "Sent to them. They see it as added by you.",
+  "addToMineHint": "Stays on this phone, in your own receipts.",
+  "invoiceNumber": "Invoice no.",
+  "discountBeforeTax": "Discount before tax",
+  "discountBeforeTaxHint": "On when tax and service charge were worked out on the discounted amount.",
+  "backUp": "Back up",
+  "backupSubject": "Receipts backup",
+  "backupSaved": "Backup made. Keep the file somewhere safe, like Drive or email.",
+  "backupFailed": "Couldn't make the backup. {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "Never backed up. Uninstalling the app deletes your receipts.",
+  "backupLast": "Last backup: {date}. Saves receipts and images to one file.",
+  "@backupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restore": "Restore",
+  "restoreSub": "Add receipts from a backup file. Ones already here are kept.",
+  "restoreDone": "Restored {added} receipts ({skipped} were already here).",
+  "@restoreDone": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "Couldn't restore. {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReminderTitle": "Back up your receipts",
+  "backupReminderBody": "They're only on this phone. Without a backup, uninstalling or losing the phone deletes them."
 }

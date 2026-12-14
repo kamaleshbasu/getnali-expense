@@ -345,11 +345,11 @@ class _SharedWithMeTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ledgers = ref.watch(sharedWithMeProvider);
-    final mine = ref.watch(_mySubmissionsProvider);
+    final mine = ref.watch(mySubmissionsProvider);
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(sharedWithMeProvider);
-        ref.invalidate(_mySubmissionsProvider);
+        ref.invalidate(mySubmissionsProvider);
       },
       child: ListView(
         padding: const EdgeInsets.all(16),
@@ -407,7 +407,3 @@ class _SharedWithMeTab extends ConsumerWidget {
   }
 }
 
-final _mySubmissionsProvider = FutureProvider<List<Submission>>((ref) async {
-  final c = ref.watch(collabProvider);
-  return c == null ? const [] : c.mySubmissions();
-});

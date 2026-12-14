@@ -7,6 +7,7 @@ import 'data/db.dart';
 import 'data/receipt_repository.dart';
 import 'data/settings_store.dart';
 import 'services/archive_service.dart';
+import 'services/backup_service.dart';
 import 'services/collab_service.dart';
 import 'services/export/export_service.dart';
 import 'services/extraction_service.dart';
@@ -17,11 +18,32 @@ import 'services/sync_service.dart';
 /// Overridden in main() once SharedPreferences is loaded.
 final sharedPrefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
 
+/// Whose receipts are open: the signed-in user's id, or 'local' without an
+/// account. Only changes when a different person signs in.
+final dbAccountProvider = Provider<String>((ref) => ref.watch(currentUserProvider)?.id ?? 'local');
+
+/// Each account on this phone has its own receipts database, so someone
+/// signing in on a shared phone doesn't see (or add to) another person's
+/// receipts.
 final dbProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
+  final name = dbNameFor(ref.read(sharedPrefsProvider), ref.watch(dbAccountProvider));
+  final db = AppDatabase.named(name);
   ref.onDispose(db.close);
   return db;
 });
+
+/// The original 'expenses' database belongs to the first account that opens
+/// it after this change (people using the app without an account keep it when
+/// they sign in). Anyone else gets `expenses_<user id>`.
+String dbNameFor(SharedPreferences prefs, String account) {
+  const key = 'db.legacyOwner';
+  final owner = prefs.getString(key);
+  if (owner == null || (owner == 'local' && account != 'local')) {
+    prefs.setString(key, account);
+    return 'expenses';
+  }
+  return owner == account ? 'expenses' : 'expenses_$account';
+}
 
 final settingsStoreProvider = Provider<SettingsStore>((ref) => SettingsStore(ref.watch(sharedPrefsProvider)));
 
@@ -212,4 +234,20 @@ final archiveEntitledProvider = FutureProvider<bool>((ref) async {
   } catch (_) {
     return false;
   }
+});
+
+/// Receipts I sent to accounts I was invited into.
+final mySubmissionsProvider = FutureProvider<List<Submission>>((ref) async {
+  final c = ref.watch(collabProvider);
+  return c == null ? const [] : c.mySubmissions();
+});
+
+final backupProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(dbProvider), ref.watch(sharedPrefsProvider)),
+);
+
+/// True when there are receipts and no backup in the last 30 days.
+final backupDueProvider = FutureProvider<bool>((ref) {
+  ref.watch(allReceiptsProvider);
+  return ref.watch(backupProvider).isDue();
 });

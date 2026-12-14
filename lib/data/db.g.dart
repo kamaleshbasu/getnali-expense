@@ -101,6 +101,32 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _discountBeforeTaxMeta = const VerificationMeta(
+    'discountBeforeTax',
+  );
+  @override
+  late final GeneratedColumn<bool> discountBeforeTax = GeneratedColumn<bool>(
+    'discount_before_tax',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("discount_before_tax" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _invoiceNumberMeta = const VerificationMeta(
+    'invoiceNumber',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceNumber = GeneratedColumn<String>(
+    'invoice_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _totalMeta = const VerificationMeta('total');
   @override
   late final GeneratedColumn<double> total = GeneratedColumn<double>(
@@ -362,6 +388,8 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     taxTotal,
     tip,
     discount,
+    discountBeforeTax,
+    invoiceNumber,
     total,
     categoryId,
     paymentMethod,
@@ -450,6 +478,24 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
       context.handle(
         _discountMeta,
         discount.isAcceptableOrUnknown(data['discount']!, _discountMeta),
+      );
+    }
+    if (data.containsKey('discount_before_tax')) {
+      context.handle(
+        _discountBeforeTaxMeta,
+        discountBeforeTax.isAcceptableOrUnknown(
+          data['discount_before_tax']!,
+          _discountBeforeTaxMeta,
+        ),
+      );
+    }
+    if (data.containsKey('invoice_number')) {
+      context.handle(
+        _invoiceNumberMeta,
+        invoiceNumber.isAcceptableOrUnknown(
+          data['invoice_number']!,
+          _invoiceNumberMeta,
+        ),
       );
     }
     if (data.containsKey('total')) {
@@ -652,6 +698,14 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         DriftSqlType.double,
         data['${effectivePrefix}discount'],
       )!,
+      discountBeforeTax: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}discount_before_tax'],
+      )!,
+      invoiceNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_number'],
+      ),
       total: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}total'],
@@ -762,6 +816,13 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   final double taxTotal;
   final double tip;
   final double discount;
+
+  /// True when [discount] came off the items before tax and service charge
+  /// were worked out (taxes are on the discounted amount).
+  final bool discountBeforeTax;
+
+  /// Receipt, invoice, order or transaction number as printed.
+  final String? invoiceNumber;
   final double total;
   final String? categoryId;
   final String? paymentMethod;
@@ -807,6 +868,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     required this.taxTotal,
     required this.tip,
     required this.discount,
+    required this.discountBeforeTax,
+    this.invoiceNumber,
     required this.total,
     this.categoryId,
     this.paymentMethod,
@@ -842,6 +905,10 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     map['tax_total'] = Variable<double>(taxTotal);
     map['tip'] = Variable<double>(tip);
     map['discount'] = Variable<double>(discount);
+    map['discount_before_tax'] = Variable<bool>(discountBeforeTax);
+    if (!nullToAbsent || invoiceNumber != null) {
+      map['invoice_number'] = Variable<String>(invoiceNumber);
+    }
     map['total'] = Variable<double>(total);
     if (!nullToAbsent || categoryId != null) {
       map['category_id'] = Variable<String>(categoryId);
@@ -912,6 +979,10 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       taxTotal: Value(taxTotal),
       tip: Value(tip),
       discount: Value(discount),
+      discountBeforeTax: Value(discountBeforeTax),
+      invoiceNumber: invoiceNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(invoiceNumber),
       total: Value(total),
       categoryId: categoryId == null && nullToAbsent
           ? const Value.absent()
@@ -986,6 +1057,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       taxTotal: serializer.fromJson<double>(json['taxTotal']),
       tip: serializer.fromJson<double>(json['tip']),
       discount: serializer.fromJson<double>(json['discount']),
+      discountBeforeTax: serializer.fromJson<bool>(json['discountBeforeTax']),
+      invoiceNumber: serializer.fromJson<String?>(json['invoiceNumber']),
       total: serializer.fromJson<double>(json['total']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       paymentMethod: serializer.fromJson<String?>(json['paymentMethod']),
@@ -1023,6 +1096,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       'taxTotal': serializer.toJson<double>(taxTotal),
       'tip': serializer.toJson<double>(tip),
       'discount': serializer.toJson<double>(discount),
+      'discountBeforeTax': serializer.toJson<bool>(discountBeforeTax),
+      'invoiceNumber': serializer.toJson<String?>(invoiceNumber),
       'total': serializer.toJson<double>(total),
       'categoryId': serializer.toJson<String?>(categoryId),
       'paymentMethod': serializer.toJson<String?>(paymentMethod),
@@ -1058,6 +1133,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     double? taxTotal,
     double? tip,
     double? discount,
+    bool? discountBeforeTax,
+    Value<String?> invoiceNumber = const Value.absent(),
     double? total,
     Value<String?> categoryId = const Value.absent(),
     Value<String?> paymentMethod = const Value.absent(),
@@ -1090,6 +1167,10 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     taxTotal: taxTotal ?? this.taxTotal,
     tip: tip ?? this.tip,
     discount: discount ?? this.discount,
+    discountBeforeTax: discountBeforeTax ?? this.discountBeforeTax,
+    invoiceNumber: invoiceNumber.present
+        ? invoiceNumber.value
+        : this.invoiceNumber,
     total: total ?? this.total,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     paymentMethod: paymentMethod.present
@@ -1134,6 +1215,12 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       taxTotal: data.taxTotal.present ? data.taxTotal.value : this.taxTotal,
       tip: data.tip.present ? data.tip.value : this.tip,
       discount: data.discount.present ? data.discount.value : this.discount,
+      discountBeforeTax: data.discountBeforeTax.present
+          ? data.discountBeforeTax.value
+          : this.discountBeforeTax,
+      invoiceNumber: data.invoiceNumber.present
+          ? data.invoiceNumber.value
+          : this.invoiceNumber,
       total: data.total.present ? data.total.value : this.total,
       categoryId: data.categoryId.present
           ? data.categoryId.value
@@ -1191,6 +1278,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           ..write('taxTotal: $taxTotal, ')
           ..write('tip: $tip, ')
           ..write('discount: $discount, ')
+          ..write('discountBeforeTax: $discountBeforeTax, ')
+          ..write('invoiceNumber: $invoiceNumber, ')
           ..write('total: $total, ')
           ..write('categoryId: $categoryId, ')
           ..write('paymentMethod: $paymentMethod, ')
@@ -1228,6 +1317,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     taxTotal,
     tip,
     discount,
+    discountBeforeTax,
+    invoiceNumber,
     total,
     categoryId,
     paymentMethod,
@@ -1264,6 +1355,8 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           other.taxTotal == this.taxTotal &&
           other.tip == this.tip &&
           other.discount == this.discount &&
+          other.discountBeforeTax == this.discountBeforeTax &&
+          other.invoiceNumber == this.invoiceNumber &&
           other.total == this.total &&
           other.categoryId == this.categoryId &&
           other.paymentMethod == this.paymentMethod &&
@@ -1298,6 +1391,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
   final Value<double> taxTotal;
   final Value<double> tip;
   final Value<double> discount;
+  final Value<bool> discountBeforeTax;
+  final Value<String?> invoiceNumber;
   final Value<double> total;
   final Value<String?> categoryId;
   final Value<String?> paymentMethod;
@@ -1331,6 +1426,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.taxTotal = const Value.absent(),
     this.tip = const Value.absent(),
     this.discount = const Value.absent(),
+    this.discountBeforeTax = const Value.absent(),
+    this.invoiceNumber = const Value.absent(),
     this.total = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.paymentMethod = const Value.absent(),
@@ -1365,6 +1462,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.taxTotal = const Value.absent(),
     this.tip = const Value.absent(),
     this.discount = const Value.absent(),
+    this.discountBeforeTax = const Value.absent(),
+    this.invoiceNumber = const Value.absent(),
     this.total = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.paymentMethod = const Value.absent(),
@@ -1401,6 +1500,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Expression<double>? taxTotal,
     Expression<double>? tip,
     Expression<double>? discount,
+    Expression<bool>? discountBeforeTax,
+    Expression<String>? invoiceNumber,
     Expression<double>? total,
     Expression<String>? categoryId,
     Expression<String>? paymentMethod,
@@ -1435,6 +1536,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       if (taxTotal != null) 'tax_total': taxTotal,
       if (tip != null) 'tip': tip,
       if (discount != null) 'discount': discount,
+      if (discountBeforeTax != null) 'discount_before_tax': discountBeforeTax,
+      if (invoiceNumber != null) 'invoice_number': invoiceNumber,
       if (total != null) 'total': total,
       if (categoryId != null) 'category_id': categoryId,
       if (paymentMethod != null) 'payment_method': paymentMethod,
@@ -1471,6 +1574,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Value<double>? taxTotal,
     Value<double>? tip,
     Value<double>? discount,
+    Value<bool>? discountBeforeTax,
+    Value<String?>? invoiceNumber,
     Value<double>? total,
     Value<String?>? categoryId,
     Value<String?>? paymentMethod,
@@ -1505,6 +1610,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       taxTotal: taxTotal ?? this.taxTotal,
       tip: tip ?? this.tip,
       discount: discount ?? this.discount,
+      discountBeforeTax: discountBeforeTax ?? this.discountBeforeTax,
+      invoiceNumber: invoiceNumber ?? this.invoiceNumber,
       total: total ?? this.total,
       categoryId: categoryId ?? this.categoryId,
       paymentMethod: paymentMethod ?? this.paymentMethod,
@@ -1558,6 +1665,12 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     }
     if (discount.present) {
       map['discount'] = Variable<double>(discount.value);
+    }
+    if (discountBeforeTax.present) {
+      map['discount_before_tax'] = Variable<bool>(discountBeforeTax.value);
+    }
+    if (invoiceNumber.present) {
+      map['invoice_number'] = Variable<String>(invoiceNumber.value);
     }
     if (total.present) {
       map['total'] = Variable<double>(total.value);
@@ -1645,6 +1758,8 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
           ..write('taxTotal: $taxTotal, ')
           ..write('tip: $tip, ')
           ..write('discount: $discount, ')
+          ..write('discountBeforeTax: $discountBeforeTax, ')
+          ..write('invoiceNumber: $invoiceNumber, ')
           ..write('total: $total, ')
           ..write('categoryId: $categoryId, ')
           ..write('paymentMethod: $paymentMethod, ')
@@ -3255,6 +3370,8 @@ typedef $$ReceiptsTableCreateCompanionBuilder = ReceiptsCompanion Function({
   Value<double> taxTotal,
   Value<double> tip,
   Value<double> discount,
+  Value<bool> discountBeforeTax,
+  Value<String?> invoiceNumber,
   Value<double> total,
   Value<String?> categoryId,
   Value<String?> paymentMethod,
@@ -3289,6 +3406,8 @@ typedef $$ReceiptsTableUpdateCompanionBuilder = ReceiptsCompanion Function({
   Value<double> taxTotal,
   Value<double> tip,
   Value<double> discount,
+  Value<bool> discountBeforeTax,
+  Value<String?> invoiceNumber,
   Value<double> total,
   Value<String?> categoryId,
   Value<String?> paymentMethod,
@@ -3403,6 +3522,16 @@ class $$ReceiptsTableFilterComposer
 
   ColumnFilters<double> get discount => $composableBuilder(
     column: $table.discount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get discountBeforeTax => $composableBuilder(
+    column: $table.discountBeforeTax,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3621,6 +3750,16 @@ class $$ReceiptsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get discountBeforeTax => $composableBuilder(
+    column: $table.discountBeforeTax,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get total => $composableBuilder(
     column: $table.total,
     builder: (column) => ColumnOrderings(column),
@@ -3771,6 +3910,16 @@ class $$ReceiptsTableAnnotationComposer
 
   GeneratedColumn<double> get discount =>
       $composableBuilder(column: $table.discount, builder: (column) => column);
+
+  GeneratedColumn<bool> get discountBeforeTax => $composableBuilder(
+    column: $table.discountBeforeTax,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get total =>
       $composableBuilder(column: $table.total, builder: (column) => column);
@@ -3948,6 +4097,8 @@ class $$ReceiptsTableTableManager
                 Value<double> taxTotal = const Value.absent(),
                 Value<double> tip = const Value.absent(),
                 Value<double> discount = const Value.absent(),
+                Value<bool> discountBeforeTax = const Value.absent(),
+                Value<String?> invoiceNumber = const Value.absent(),
                 Value<double> total = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> paymentMethod = const Value.absent(),
@@ -3981,6 +4132,8 @@ class $$ReceiptsTableTableManager
                 taxTotal: taxTotal,
                 tip: tip,
                 discount: discount,
+                discountBeforeTax: discountBeforeTax,
+                invoiceNumber: invoiceNumber,
                 total: total,
                 categoryId: categoryId,
                 paymentMethod: paymentMethod,
@@ -4016,6 +4169,8 @@ class $$ReceiptsTableTableManager
                 Value<double> taxTotal = const Value.absent(),
                 Value<double> tip = const Value.absent(),
                 Value<double> discount = const Value.absent(),
+                Value<bool> discountBeforeTax = const Value.absent(),
+                Value<String?> invoiceNumber = const Value.absent(),
                 Value<double> total = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> paymentMethod = const Value.absent(),
@@ -4049,6 +4204,8 @@ class $$ReceiptsTableTableManager
                 taxTotal: taxTotal,
                 tip: tip,
                 discount: discount,
+                discountBeforeTax: discountBeforeTax,
+                invoiceNumber: invoiceNumber,
                 total: total,
                 categoryId: categoryId,
                 paymentMethod: paymentMethod,

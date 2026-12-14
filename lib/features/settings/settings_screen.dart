@@ -11,6 +11,7 @@ import '../../providers.dart';
 import '../../services/fx_service.dart';
 import '../../widgets/common.dart';
 import 'ai_settings.dart';
+import 'backup_tiles.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -79,6 +80,7 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/export'),
                   ),
+                  const BackupTiles(),
                   ListTile(
                     leading: const Icon(Icons.cloud_outlined),
                     title: Text(context.l10n.cloudArchive),

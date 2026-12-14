@@ -149,8 +149,9 @@ class CollabService {
   Future<void> revoke(String memberId) =>
       _sb.from('ledger_members').update({'status': 'revoked'}).eq('id', memberId);
 
-  /// Invitee side: upload a receipt to someone else's ledger.
-  Future<void> submit(String ledgerId, Uint8List bytes, String mimeType) async {
+  /// Invitee side: upload a receipt to someone else's ledger. Returns the
+  /// status the owner's rule gave it: 'pending' or 'accepted'.
+  Future<String> submit(String ledgerId, Uint8List bytes, String mimeType) async {
     final ext = mimeType == 'application/pdf' ? 'pdf' : 'jpg';
     final path = '$ledgerId/${const Uuid().v4()}.$ext';
     await _sb.storage.from(bucket).uploadBinary(
@@ -175,6 +176,7 @@ class CollabService {
         await _sb.functions.invoke('notify-owner', body: {'submission_id': row['id']});
       } catch (_) {}
     }
+    return row['status'] as String;
   }
 
   Future<List<Submission>> mySubmissions() async {

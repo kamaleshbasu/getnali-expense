@@ -26,13 +26,13 @@ Uint8List buildWorkbook({
 
   final rs = excel['Receipts'];
   rs.appendRow([
-    t('Date'), t('Merchant'), t('Category'), t('Currency'), t('Subtotal'), t('Tax'),
+    t('Date'), t('Merchant'), t('Invoice no.'), t('Category'), t('Currency'), t('Subtotal'), t('Tax'),
     t('Tip'), t('Discount'), t('Total'), t('Total ($baseCurrency)'), t('Payment'),
     t('Added by'), t('Receipt ID'),
   ]);
   for (final r in receipts) {
     rs.appendRow([
-      d(r.purchaseDate), t(r.merchant), t(cat(r.categoryId)), t(r.currency),
+      d(r.purchaseDate), t(r.merchant), t(r.invoiceNumber), t(cat(r.categoryId)), t(r.currency),
       n(r.subtotal), n(r.taxTotal), n(r.tip), n(r.discount), n(r.total), n(toBase(r)),
       t(r.paymentMethod), t(r.uploadedByEmail ?? 'Me'), t(r.id),
     ]);
