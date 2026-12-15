@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:expenses/l10n/l10n.dart';
 
+import '../../core/env.dart';
 import '../../core/theme.dart';
 import '../../providers.dart';
 import '../../services/archive_service.dart';
@@ -21,11 +22,14 @@ String formatBytes(int b) {
   return '${(b / 1024).toStringAsFixed(0)} KB';
 }
 
-final _productsProvider = FutureProvider.autoDispose<Map<CloudTier, ProductDetails>>((ref) async {
-  final store = ref.watch(storeProvider);
-  if (store == null || !await store.available) return const {};
-  return store.products();
-});
+final _productsProvider =
+    FutureProvider.autoDispose<Map<CloudTier, ProductDetails>>((ref) async {
+      final store = ref.watch(storeProvider);
+      if (!Env.storePurchases || store == null || !await store.available) {
+        return const {};
+      }
+      return store.products();
+    });
 
 /// Settings → Storage: "On this phone" (free) or "Cloud" (paid, synced).
 class StorageScreen extends ConsumerStatefulWidget {
@@ -90,8 +94,14 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
         title: Text(l.cloudOffTitle),
         content: Text(l.cloudOffBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.cloudOffConfirm)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.cloudOffConfirm),
+          ),
         ],
       ),
     );
@@ -101,7 +111,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       final archive = ref.read(archiveProvider)!;
       final repo = ref.read(repoProvider);
       // Bring back images that only exist in the cloud before deleting it.
-      final offPhone = await repo.archivedOffPhoneBetween(DateTime(1970), DateTime(3000));
+      final offPhone = await repo.archivedOffPhoneBetween(
+        DateTime(1970),
+        DateTime(3000),
+      );
       await archive.restore(offPhone);
       await archive.deleteAll();
       await ref.read(cloudSyncProvider)?.reset();
@@ -129,8 +142,14 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
           decoration: const InputDecoration(hintText: 'NALI-XXXX-XXXX'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: Text(l.redeem)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctl.text),
+            child: Text(l.redeem),
+          ),
         ],
       ),
     );
@@ -139,7 +158,9 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     try {
       final until = await ref.read(storeProvider)!.redeemPromo(code);
       ref.invalidate(cloudUsageProvider);
-      if (mounted) showSnack(context, l.promoRedeemed(DateFormat.yMMMd().format(until)));
+      if (mounted) {
+        showSnack(context, l.promoRedeemed(DateFormat.yMMMd().format(until)));
+      }
       await _turnOnCloud();
     } catch (e) {
       if (mounted) showSnack(context, '$e'.replaceFirst('Exception: ', ''));
@@ -148,7 +169,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     }
   }
 
-  Future<void> _buy(ProductDetails p, CloudTier target, CloudTier? current) async {
+  Future<void> _buy(
+    ProductDetails p,
+    CloudTier target,
+    CloudTier? current,
+  ) async {
     setState(() => _busy = true);
     try {
       await ref.read(storeProvider)!.buy(p, current: current, target: target);
@@ -197,7 +222,14 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                   } else if (entitled) {
                     _turnOnCloud();
                   } else {
-                    showSnack(context, l.cloudPickPlan);
+                    showSnack(
+                      context,
+                      Env.storePurchases
+                          ? l.cloudPickPlan
+                          : StoreService.canRedeemInApp
+                          ? l.cloudNeedsCode
+                          : l.cloudByInvitation,
+                    );
                   }
                 },
                 child: Column(
@@ -211,7 +243,13 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                       value: 'cloud',
                       enabled: signedIn,
                       title: Text(l.storageCloud),
-                      subtitle: Text(signedIn ? l.storageCloudBody : l.storageCloudSignIn),
+                      subtitle: Text(
+                        !signedIn
+                            ? l.storageCloudSignIn
+                            : Env.storePurchases
+                            ? l.storageCloudBody
+                            : l.storageCloudBodyPromo,
+                      ),
                     ),
                   ],
                 ),
@@ -219,7 +257,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
             ),
           ),
           if (mode == 'phone')
-            Section(title: l.data, child: const Card(child: BackupTiles())),
+            Section(
+              title: l.data,
+              child: const Card(child: BackupTiles()),
+            ),
           if (signedIn && entitled && usage != null)
             Section(
               title: l.cloudUsageTitle,
@@ -230,7 +271,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l.cloudUsage(formatBytes(usage.usedBytes), formatBytes(usage.quotaBytes)),
+                        l.cloudUsage(
+                          formatBytes(usage.usedBytes),
+                          formatBytes(usage.quotaBytes),
+                        ),
                         style: Samipe.data(),
                       ),
                       const SizedBox(height: 8),
@@ -250,12 +294,15 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 ),
               ),
             ),
-          if (signedIn)
+          if (signedIn && Env.storePurchases)
             Section(
               title: entitled ? l.cloudChangePlan : l.cloudPlans,
               child: Card(
                 child: products.when(
-                  loading: () => const Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator()),
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: LinearProgressIndicator(),
+                  ),
                   error: (e, _) => ListTile(title: Text(l.storeUnavailable)),
                   data: (ps) => ps.isEmpty
                       ? ListTile(title: Text(l.storeUnavailable))
@@ -264,17 +311,27 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             for (final t in CloudTier.values)
                               if (ps[t] != null)
                                 ListTile(
-                                  leading: Icon(t == CloudTier.gb5 ? Icons.cloud_outlined : Icons.cloud),
+                                  leading: Icon(
+                                    t == CloudTier.gb5
+                                        ? Icons.cloud_outlined
+                                        : Icons.cloud,
+                                  ),
                                   title: Text(l.cloudTier(t.gigabytes)),
                                   subtitle: Text(l.perMonth(ps[t]!.price)),
                                   trailing: current == t
-                                      ? StatusPill(l.currentPlan, tone: PillTone.approved)
+                                      ? StatusPill(
+                                          l.currentPlan,
+                                          tone: PillTone.approved,
+                                        )
                                       : FilledButton(
-                                          onPressed: _busy ? null : () => _buy(ps[t]!, t, current),
+                                          onPressed: _busy
+                                              ? null
+                                              : () => _buy(ps[t]!, t, current),
                                           child: Text(
                                             current == null
                                                 ? l.subscribe
-                                                : t.gigabytes > current.gigabytes
+                                                : t.gigabytes >
+                                                      current.gigabytes
                                                 ? l.upgrade
                                                 : l.downgrade,
                                           ),
@@ -282,29 +339,41 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                                 ),
                             if (current != null && current == CloudTier.gb20)
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                                child: Text(l.downgradeNote, style: const TextStyle(color: Samipe.muted, fontSize: 12)),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  0,
+                                  16,
+                                  12,
+                                ),
+                                child: Text(
+                                  l.downgradeNote,
+                                  style: const TextStyle(
+                                    color: Samipe.muted,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
                           ],
                         ),
                 ),
               ),
             ),
-          if (signedIn)
+          if (signedIn && (Env.storePurchases || StoreService.canRedeemInApp))
             Card(
               child: Column(
                 children: [
-                  ListTile(
-                    leading: const Icon(Icons.restore),
-                    title: Text(l.restorePurchases),
-                    onTap: _busy
-                        ? null
-                        : () async {
-                            setState(() => _busy = true);
-                            await ref.read(storeProvider)?.restore();
-                            if (mounted) setState(() => _busy = false);
-                          },
-                  ),
+                  if (Env.storePurchases)
+                    ListTile(
+                      leading: const Icon(Icons.restore),
+                      title: Text(l.restorePurchases),
+                      onTap: _busy
+                          ? null
+                          : () async {
+                              setState(() => _busy = true);
+                              await ref.read(storeProvider)?.restore();
+                              if (mounted) setState(() => _busy = false);
+                            },
+                    ),
                   if (StoreService.canRedeemInApp)
                     ListTile(
                       leading: const Icon(Icons.redeem),
@@ -312,7 +381,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                       subtitle: Text(l.promoCodeSub),
                       onTap: _busy ? null : _redeem,
                     ),
-                  if (entitled)
+                  if (entitled && Env.storePurchases)
                     ListTile(
                       leading: const Icon(Icons.manage_accounts_outlined),
                       title: Text(l.manageSubscription),

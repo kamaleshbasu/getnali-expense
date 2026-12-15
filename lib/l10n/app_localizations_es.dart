@@ -1252,4 +1252,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String promoRedeemed(String date) {
     return 'Código canjeado. Tienes la nube hasta el $date.';
   }
+
+  @override
+  String get storageCloudBodyPromo =>
+      'Recibos e imágenes se sincronizan en cada teléfono donde inicies sesión. Disponible con código promocional.';
+
+  @override
+  String get cloudNeedsCode =>
+      'Canjea un código promocional abajo para activar la nube.';
+
+  @override
+  String get cloudByInvitation => 'La nube aún no está activa en esta cuenta.';
 }

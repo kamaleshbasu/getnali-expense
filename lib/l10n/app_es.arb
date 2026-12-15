@@ -341,5 +341,8 @@
   "promoCode": "Código promocional",
   "promoCodeSub": "¿Tienes un código para la nube? Canjéalo aquí.",
   "redeem": "Canjear",
-  "promoRedeemed": "Código canjeado. Tienes la nube hasta el {date}."
+  "promoRedeemed": "Código canjeado. Tienes la nube hasta el {date}.",
+  "storageCloudBodyPromo": "Recibos e imágenes se sincronizan en cada teléfono donde inicies sesión. Disponible con código promocional.",
+  "cloudNeedsCode": "Canjea un código promocional abajo para activar la nube.",
+  "cloudByInvitation": "La nube aún no está activa en esta cuenta."
 }

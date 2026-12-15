@@ -341,5 +341,8 @@
   "promoCode": "优惠码",
   "promoCodeSub": "有云端兑换码？在这里兑换。",
   "redeem": "兑换",
-  "promoRedeemed": "兑换成功。云端可用至 {date}。"
+  "promoRedeemed": "兑换成功。云端可用至 {date}。",
+  "storageCloudBodyPromo": "收据和图片会同步到你登录的每部手机。凭优惠码使用。",
+  "cloudNeedsCode": "在下方兑换优惠码即可启用云端。",
+  "cloudByInvitation": "此账户尚未启用云端。"
 }

@@ -800,5 +800,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "storageCloudBodyPromo": "Receipts and images sync to every phone you sign in on. Available with a promo code.",
+  "cloudNeedsCode": "Redeem a promo code below to turn on Cloud.",
+  "cloudByInvitation": "Cloud isn't active on this account yet."
 }

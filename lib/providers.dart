@@ -311,7 +311,9 @@ final cloudSyncProvider = Provider<CloudSyncService?>((ref) {
 final storeProvider = Provider<StoreService?>((ref) {
   final sb = ref.watch(supabaseProvider);
   if (sb == null || ref.watch(dbAccountProvider) == 'local') return null;
-  final s = StoreService(sb)..start();
+  final s = StoreService(sb);
+  // Listen for store purchases only when they're switched on.
+  if (Env.storePurchases) s.start();
   ref.onDispose(s.dispose);
   return s;
 });

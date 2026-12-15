@@ -2150,6 +2150,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code redeemed. Cloud is yours until {date}.'**
   String promoRedeemed(String date);
+
+  /// No description provided for @storageCloudBodyPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts and images sync to every phone you sign in on. Available with a promo code.'**
+  String get storageCloudBodyPromo;
+
+  /// No description provided for @cloudNeedsCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem a promo code below to turn on Cloud.'**
+  String get cloudNeedsCode;
+
+  /// No description provided for @cloudByInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud isn\'t active on this account yet.'**
+  String get cloudByInvitation;
 }
 
 class _AppLocalizationsDelegate

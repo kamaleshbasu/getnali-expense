@@ -341,5 +341,8 @@
   "promoCode": "プロモコード",
   "promoCodeSub": "クラウドのコードをお持ちの方はこちらで引き換え。",
   "redeem": "引き換え",
-  "promoRedeemed": "コードを引き換えました。{date}までクラウドを利用できます。"
+  "promoRedeemed": "コードを引き換えました。{date}までクラウドを利用できます。",
+  "storageCloudBodyPromo": "サインインしたすべての端末でレシートと画像を同期します。プロモコードで利用できます。",
+  "cloudNeedsCode": "下のプロモコードを引き換えるとクラウドが有効になります。",
+  "cloudByInvitation": "このアカウントではまだクラウドが有効ではありません。"
 }

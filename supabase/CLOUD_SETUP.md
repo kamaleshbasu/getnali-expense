@@ -1,5 +1,10 @@
 # Cloud plan setup (v1.3.0)
 
+> **For now Cloud is promo codes only.** Store purchases are built but hidden.
+> To show them, build with `STORE_PURCHASES=true` (add it to `config/env.json`).
+> Until then, sections 1 and 2 and the Apple/Google secrets can wait. The only
+> secrets you need are `PROMO_ADMIN_KEY` and `CRON_SECRET`.
+
 Cloud is sold only through the App Store and Google Play. Two monthly tiers in
 one subscription group:
 
@@ -86,7 +91,21 @@ Schedule the daily clean-up (Dashboard → Integrations → Cron, which enables
 
 Each code gives one plan (5 GB or 20 GB) for a set time (1 year by default).
 
-- **Making codes:** open `https://expenses.getnali.com/admin`, enter `PROMO_ADMIN_KEY`, pick
+- **Making codes from your computer** (Node 18+, nothing to install):
+
+  ```sh
+  export SUPABASE_URL=https://<project>.supabase.co
+  export PROMO_ADMIN_KEY=<same value as the secret>
+  node scripts/promo-codes.mjs create --plan 20gb --count 25 --note "launch partners"
+  node scripts/promo-codes.mjs create --plan 5gb --count 1 --uses 100 --until 2027-03-31
+  node scripts/promo-codes.mjs list
+  node scripts/promo-codes.mjs disable NALI-ABCD-EFGH
+  ```
+
+  `create` prints the codes and saves a CSV next to you. Options: `--days`
+  (default 365), `--uses` per code (default 1), `--until` (last redeem date),
+  `--note`, `--prefix`.
+- **Or from a browser:** open `https://expenses.getnali.com/admin`, enter `PROMO_ADMIN_KEY`, pick
   the plan, how many codes, the length (365 days), uses per code, an optional
   redeem-by date and a note. Then copy the codes or download them as CSV. The same page
   lists every code and how many times it has been used, and can disable a code.

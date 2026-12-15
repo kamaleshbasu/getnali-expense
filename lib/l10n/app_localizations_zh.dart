@@ -1174,4 +1174,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String promoRedeemed(String date) {
     return '兑换成功。云端可用至 $date。';
   }
+
+  @override
+  String get storageCloudBodyPromo => '收据和图片会同步到你登录的每部手机。凭优惠码使用。';
+
+  @override
+  String get cloudNeedsCode => '在下方兑换优惠码即可启用云端。';
+
+  @override
+  String get cloudByInvitation => '此账户尚未启用云端。';
 }

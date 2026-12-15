@@ -1244,4 +1244,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String promoRedeemed(String date) {
     return 'Code redeemed. Cloud is yours until $date.';
   }
+
+  @override
+  String get storageCloudBodyPromo =>
+      'Receipts and images sync to every phone you sign in on. Available with a promo code.';
+
+  @override
+  String get cloudNeedsCode => 'Redeem a promo code below to turn on Cloud.';
+
+  @override
+  String get cloudByInvitation => 'Cloud isn\'t active on this account yet.';
 }

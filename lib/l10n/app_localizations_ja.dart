@@ -1187,4 +1187,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String promoRedeemed(String date) {
     return 'コードを引き換えました。$dateまでクラウドを利用できます。';
   }
+
+  @override
+  String get storageCloudBodyPromo =>
+      'サインインしたすべての端末でレシートと画像を同期します。プロモコードで利用できます。';
+
+  @override
+  String get cloudNeedsCode => '下のプロモコードを引き換えるとクラウドが有効になります。';
+
+  @override
+  String get cloudByInvitation => 'このアカウントではまだクラウドが有効ではありません。';
 }

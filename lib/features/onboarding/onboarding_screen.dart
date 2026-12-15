@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:expenses/l10n/l10n.dart';
 
+import '../../core/env.dart';
 import '../../core/theme.dart';
 import '../../providers.dart';
 import '../../widgets/common.dart';
@@ -60,7 +61,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       value: 'cloud',
                       enabled: signedIn,
                       title: Text(context.l10n.storageCloud),
-                      subtitle: Text(signedIn ? context.l10n.storageCloudBody : context.l10n.storageCloudSignIn),
+                      subtitle: Text(
+                        !signedIn
+                            ? context.l10n.storageCloudSignIn
+                            : Env.storePurchases
+                            ? context.l10n.storageCloudBody
+                            : context.l10n.storageCloudBodyPromo,
+                      ),
                     ),
                   ],
                 ),
