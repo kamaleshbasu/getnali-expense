@@ -1109,4 +1109,158 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Solo están en este teléfono. Sin copia, desinstalar la app o perder el teléfono los borra.';
+
+  @override
+  String get storage => 'Almacenamiento';
+
+  @override
+  String get whereReceiptsLive => 'Dónde se guardan tus recibos';
+
+  @override
+  String get storagePhone => 'En este teléfono (gratis)';
+
+  @override
+  String get storagePhoneBody =>
+      'Nada sale de tu teléfono. Haz una copia en un archivo para cambiar de teléfono.';
+
+  @override
+  String get storageCloud => 'Nube (de pago)';
+
+  @override
+  String get storageCloudBody =>
+      'Recibos e imágenes se sincronizan en cada teléfono donde inicies sesión. Desde 2,99 US\$ al mes.';
+
+  @override
+  String get storageCloudSignIn => 'Inicia sesión para usar la nube.';
+
+  @override
+  String get cloudPlans => 'Planes de nube';
+
+  @override
+  String get cloudChangePlan => 'Tu plan';
+
+  @override
+  String cloudTier(int gb) {
+    return 'Nube $gb GB';
+  }
+
+  @override
+  String perMonth(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String get subscribe => 'Suscribirse';
+
+  @override
+  String get upgrade => 'Mejorar';
+
+  @override
+  String get downgrade => 'Bajar de plan';
+
+  @override
+  String get currentPlan => 'Actual';
+
+  @override
+  String get downgradeNote =>
+      'Bajar de plan empieza en la próxima renovación. Si entonces superas 5 GB, no se borra nada, pero se pausan las subidas nuevas.';
+
+  @override
+  String get storeUnavailable =>
+      'La tienda no está disponible ahora. Inténtalo más tarde.';
+
+  @override
+  String get restorePurchases => 'Restaurar compras';
+
+  @override
+  String get manageSubscription => 'Gestionar suscripción';
+
+  @override
+  String get manageSubscriptionSub =>
+      'Cancélala o cámbiala en App Store o Google Play.';
+
+  @override
+  String get cloudUsageTitle => 'Almacenamiento en la nube';
+
+  @override
+  String cloudUsage(String used, String total) {
+    return '$used de $total usados';
+  }
+
+  @override
+  String get cloudNearlyFull =>
+      'Tu nube está casi llena. Pasa a 20 GB para seguir sincronizando imágenes.';
+
+  @override
+  String get cloudFull =>
+      'Tu nube está llena. Las imágenes nuevas se quedan en el teléfono hasta que mejores el plan o liberes espacio.';
+
+  @override
+  String get cloudPickPlan => 'Primero elige un plan de nube abajo.';
+
+  @override
+  String get cloudActive => 'La nube está activa. Sincronizando tus recibos…';
+
+  @override
+  String get cloudSynced => 'Recibos sincronizados.';
+
+  @override
+  String cloudSyncFailed(String error) {
+    return 'No se pudo sincronizar. $error';
+  }
+
+  @override
+  String get purchasePending =>
+      'Compra pendiente. La nube se activará cuando la tienda la confirme.';
+
+  @override
+  String purchaseFailed(String error) {
+    return 'La compra no se completó. $error';
+  }
+
+  @override
+  String get cloudOffTitle => '¿Guardar los recibos solo en este teléfono?';
+
+  @override
+  String get cloudOffBody =>
+      'Primero se descargan a este teléfono las imágenes que solo están en la nube. Después se borra la copia en la nube y los demás teléfonos dejan de sincronizar. Tu suscripción no se cancela: hazlo en Gestionar suscripción.';
+
+  @override
+  String get cloudOffConfirm => 'Borrar copia en la nube';
+
+  @override
+  String get cloudOffDone =>
+      'Ahora los recibos se guardan solo en este teléfono. Recuerda hacer copias.';
+
+  @override
+  String get cloudLapsedTitle => 'Tu plan de nube ha terminado';
+
+  @override
+  String get cloudLapsedBody =>
+      'La sincronización se ha detenido. Tus recibos en este teléfono están a salvo. La copia en la nube se borra 30 días después del fin del plan: renueva o haz una copia en un archivo.';
+
+  @override
+  String get promoCode => 'Código promocional';
+
+  @override
+  String get promoCodeSub => '¿Tienes un código para la nube? Canjéalo aquí.';
+
+  @override
+  String get redeem => 'Canjear';
+
+  @override
+  String promoRedeemed(String date) {
+    return 'Código canjeado. Tienes la nube hasta el $date.';
+  }
+
+  @override
+  String get storageCloudBodyPromo =>
+      'Recibos e imágenes se sincronizan en cada teléfono donde inicies sesión. Disponible con código promocional.';
+
+  @override
+  String get cloudNeedsCode =>
+      'Canjea un código promocional abajo para activar la nube.';
+
+  @override
+  String get cloudByInvitation => 'La nube aún no está activa en esta cuenta.';
 }

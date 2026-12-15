@@ -8,6 +8,8 @@ import 'data/receipt_repository.dart';
 import 'data/settings_store.dart';
 import 'services/archive_service.dart';
 import 'services/backup_service.dart';
+import 'services/cloud_sync_service.dart';
+import 'services/store_service.dart';
 import 'services/collab_service.dart';
 import 'services/export/export_service.dart';
 import 'services/extraction_service.dart';
@@ -65,7 +67,19 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
 
-final repoProvider = Provider<ReceiptRepository>((ref) => ReceiptRepository(ref.watch(dbProvider)));
+final repoProvider = Provider<ReceiptRepository>((ref) {
+  final prefs = ref.read(sharedPrefsProvider);
+  final account = ref.watch(dbAccountProvider);
+  return ReceiptRepository(
+    ref.watch(dbProvider),
+    // Cloud sync deletes it on other phones too.
+    onDeleted: (id) {
+      if (prefs.getString(storageModeKey(account)) == 'cloud') {
+        CloudSyncService.recordDelete(prefs, account, id);
+      }
+    },
+  );
+});
 
 /// Overridden in main() after the cache is loaded.
 final fxProvider = Provider<FxService>((ref) => throw UnimplementedError());
@@ -250,4 +264,56 @@ final backupProvider = Provider<BackupService>(
 final backupDueProvider = FutureProvider<bool>((ref) {
   ref.watch(allReceiptsProvider);
   return ref.watch(backupProvider).isDue();
+});
+
+/// Where this account keeps its receipts: 'phone' (free) or 'cloud' (paid).
+String storageModeKey(String account) => 'storage.mode.$account';
+
+class StorageMode extends Notifier<String> {
+  @override
+  String build() =>
+      ref.watch(sharedPrefsProvider).getString(storageModeKey(ref.watch(dbAccountProvider))) ?? 'phone';
+
+  bool get isCloud => state == 'cloud';
+
+  Future<void> set(String mode) async {
+    await ref.read(sharedPrefsProvider).setString(storageModeKey(ref.read(dbAccountProvider)), mode);
+    state = mode;
+  }
+}
+
+final storageModeProvider = NotifierProvider<StorageMode, String>(StorageMode.new);
+
+/// Plan and storage use, from the server.
+final cloudUsageProvider = FutureProvider<CloudUsage?>((ref) async {
+  final a = ref.watch(archiveProvider);
+  if (a == null) return null;
+  try {
+    return await a.usage();
+  } catch (_) {
+    return null;
+  }
+});
+
+final cloudSyncProvider = Provider<CloudSyncService?>((ref) {
+  final sb = ref.watch(supabaseProvider);
+  final archive = ref.watch(archiveProvider);
+  if (sb == null || archive == null) return null;
+  return CloudSyncService(
+    db: ref.watch(dbProvider),
+    repo: ref.watch(repoProvider),
+    prefs: ref.watch(sharedPrefsProvider),
+    account: ref.watch(dbAccountProvider),
+    remote: SupabaseCloudRemote(sb, archive),
+  );
+});
+
+final storeProvider = Provider<StoreService?>((ref) {
+  final sb = ref.watch(supabaseProvider);
+  if (sb == null || ref.watch(dbAccountProvider) == 'local') return null;
+  final s = StoreService(sb);
+  // Listen for store purchases only when they're switched on.
+  if (Env.storePurchases) s.start();
+  ref.onDispose(s.dispose);
+  return s;
 });

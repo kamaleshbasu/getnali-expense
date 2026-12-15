@@ -15,6 +15,24 @@ class ArchiveException implements Exception {
   String toString() => message;
 }
 
+/// Cloud storage is full (413 from the archive function).
+class CloudFullException extends ArchiveException {
+  CloudFullException(this.usedBytes, this.quotaBytes) : super('Your cloud storage is full.');
+  final int usedBytes;
+  final int quotaBytes;
+}
+
+/// Plan state and storage use, from the archive function's `status`.
+class CloudUsage {
+  const CloudUsage({required this.entitled, required this.usedBytes, required this.quotaBytes, this.tier});
+  final bool entitled;
+  final int usedBytes;
+  final int quotaBytes;
+  final String? tier;
+  double get fraction => quotaBytes <= 0 ? 0 : (usedBytes / quotaBytes).clamp(0, 1).toDouble();
+  bool get nearlyFull => fraction >= 0.8;
+}
+
 class ArchiveProgress {
   const ArchiveProgress(this.done, this.total);
   final int done;
@@ -37,12 +55,91 @@ class ArchiveService {
       return (res.data as Map).cast<String, dynamic>();
     } on FunctionException catch (e) {
       final d = e.details;
+      if (e.status == 413 && d is Map) {
+        throw CloudFullException((d['usedBytes'] as num?)?.toInt() ?? 0, (d['quotaBytes'] as num?)?.toInt() ?? 0);
+      }
       throw ArchiveException(
           (d is Map ? d['error'] as String? : null) ?? 'The archive service is unavailable.');
     }
   }
 
-  Future<bool> isEntitled() async => (await _call({'action': 'status'}))['entitled'] == true;
+  Future<bool> isEntitled() async => (await usage()).entitled;
+
+  Future<CloudUsage> usage() async {
+    final r = await _call({'action': 'status'});
+    return CloudUsage(
+      entitled: r['entitled'] == true,
+      usedBytes: (r['usedBytes'] as num?)?.toInt() ?? 0,
+      quotaBytes: (r['quotaBytes'] as num?)?.toInt() ?? 0,
+      tier: r['tier'] as String?,
+    );
+  }
+
+  /// Cloud sync: copies images to R2 and keeps them on the phone. Records the
+  /// key without marking the receipt edited. Returns the ids stored.
+  Future<Set<String>> upload(List<Receipt> receipts) async {
+    final todo = receipts.where((r) => r.imagePath != null && File(r.imagePath!).existsSync()).toList();
+    final done = <String>{};
+    final month = DateFormat('yyyy-MM');
+    for (var i = 0; i < todo.length; i += _batch) {
+      final chunk = todo.sublist(i, (i + _batch).clamp(0, todo.length));
+      final res = await _call({
+        'action': 'upload',
+        'items': [
+          for (final r in chunk)
+            {
+              'receiptId': r.id,
+              'month': month.format(r.purchaseDate),
+              'mime': r.mimeType ?? 'image/jpeg',
+              'size': File(r.imagePath!).lengthSync(),
+            },
+        ],
+      });
+      final byId = {for (final r in chunk) r.id: r};
+      final uploaded = <Map<String, dynamic>>[];
+      for (final it in (res['items'] as List).cast<Map>()) {
+        final r = byId[it['receiptId']]!;
+        final put = await _http.put(
+          Uri.parse(it['url'] as String),
+          headers: {'content-type': r.mimeType ?? 'image/jpeg'},
+          body: await File(r.imagePath!).readAsBytes(),
+        );
+        if (put.statusCode >= 200 && put.statusCode < 300) {
+          uploaded.add({'receiptId': r.id, 'key': it['key'], 'mime': r.mimeType ?? 'image/jpeg'});
+        }
+      }
+      if (uploaded.isEmpty) continue;
+      final confirmed = ((await _call({'action': 'confirm', 'items': uploaded}))['confirmed'] as List)
+          .cast<String>()
+          .toSet();
+      for (final u in uploaded) {
+        final id = u['receiptId'] as String;
+        if (!confirmed.contains(id)) continue;
+        await (_repo.db.update(_repo.db.receipts)..where((t) => t.id.equals(id)))
+            .write(ReceiptsCompanion(archiveKey: Value(u['key'] as String)));
+        done.add(id);
+      }
+    }
+    return done;
+  }
+
+  /// Downloads stored images for [ids]; returns id -> new local path.
+  Future<Map<String, String>> download(List<String> ids) async {
+    final out = <String, String>{};
+    for (var i = 0; i < ids.length; i += _batch) {
+      final chunk = ids.sublist(i, (i + _batch).clamp(0, ids.length));
+      final res = await _call({'action': 'download', 'receiptIds': chunk});
+      for (final it in (res['items'] as List).cast<Map>()) {
+        final get = await _http.get(Uri.parse(it['url'] as String));
+        if (get.statusCode != 200) continue;
+        out[it['receiptId'] as String] = await _repo.storeFile(get.bodyBytes, _ext(it['mime'] as String? ?? 'image/jpeg'));
+      }
+    }
+    return out;
+  }
+
+  /// Deletes the whole cloud copy: images and synced records.
+  Future<void> deleteAll() => _call({'action': 'delete_all'});
 
   /// Uploads each receipt's image, then removes it from the phone once the
   /// server confirms it is stored. Returns how many were archived.

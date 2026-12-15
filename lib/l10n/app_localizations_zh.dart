@@ -1040,4 +1040,147 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupReminderBody => '收据只保存在此手机上。没有备份时，卸载或丢失手机会删除它们。';
+
+  @override
+  String get storage => '存储';
+
+  @override
+  String get whereReceiptsLive => '收据保存位置';
+
+  @override
+  String get storagePhone => '仅此手机（免费）';
+
+  @override
+  String get storagePhoneBody => '数据不会离开手机。换手机时请用备份文件。';
+
+  @override
+  String get storageCloud => '云端（付费）';
+
+  @override
+  String get storageCloudBody => '收据和图片会同步到你登录的每部手机。每月 US\$2.99 起。';
+
+  @override
+  String get storageCloudSignIn => '登录后才能使用云端。';
+
+  @override
+  String get cloudPlans => '云端套餐';
+
+  @override
+  String get cloudChangePlan => '你的套餐';
+
+  @override
+  String cloudTier(int gb) {
+    return '云端 $gb GB';
+  }
+
+  @override
+  String perMonth(String price) {
+    return '每月 $price';
+  }
+
+  @override
+  String get subscribe => '订阅';
+
+  @override
+  String get upgrade => '升级';
+
+  @override
+  String get downgrade => '降级';
+
+  @override
+  String get currentPlan => '当前';
+
+  @override
+  String get downgradeNote => '降级在下次续订时生效。届时若超过 5 GB，不会删除任何内容，但新的上传会暂停。';
+
+  @override
+  String get storeUnavailable => '商店暂时不可用，请稍后再试。';
+
+  @override
+  String get restorePurchases => '恢复购买';
+
+  @override
+  String get manageSubscription => '管理订阅';
+
+  @override
+  String get manageSubscriptionSub => '在 App Store 或 Google Play 中取消或更改。';
+
+  @override
+  String get cloudUsageTitle => '云端存储';
+
+  @override
+  String cloudUsage(String used, String total) {
+    return '已用 $used / $total';
+  }
+
+  @override
+  String get cloudNearlyFull => '云端存储快满了。升级到 20 GB 以继续同步图片。';
+
+  @override
+  String get cloudFull => '云端存储已满。在升级或释放空间前，新图片只保存在手机上。';
+
+  @override
+  String get cloudPickPlan => '请先在下方选择云端套餐。';
+
+  @override
+  String get cloudActive => '云端已启用，正在同步收据…';
+
+  @override
+  String get cloudSynced => '收据已同步。';
+
+  @override
+  String cloudSyncFailed(String error) {
+    return '无法同步。$error';
+  }
+
+  @override
+  String get purchasePending => '购买处理中。商店确认后将启用云端。';
+
+  @override
+  String purchaseFailed(String error) {
+    return '购买未完成。$error';
+  }
+
+  @override
+  String get cloudOffTitle => '仅在此手机上保存收据？';
+
+  @override
+  String get cloudOffBody =>
+      '仅在云端的图片会先下载到此手机，然后删除云端副本，其他手机将停止同步。订阅不会自动取消，请在“管理订阅”中取消。';
+
+  @override
+  String get cloudOffConfirm => '删除云端副本';
+
+  @override
+  String get cloudOffDone => '收据现在只保存在此手机上。记得备份。';
+
+  @override
+  String get cloudLapsedTitle => '你的云端套餐已结束';
+
+  @override
+  String get cloudLapsedBody =>
+      '同步已停止。此手机上的收据是安全的。套餐结束 30 天后会删除云端副本：请续订或备份到文件。';
+
+  @override
+  String get promoCode => '优惠码';
+
+  @override
+  String get promoCodeSub => '有云端兑换码？在这里兑换。';
+
+  @override
+  String get redeem => '兑换';
+
+  @override
+  String promoRedeemed(String date) {
+    return '兑换成功。云端可用至 $date。';
+  }
+
+  @override
+  String get storageCloudBodyPromo => '收据和图片会同步到你登录的每部手机。凭优惠码使用。';
+
+  @override
+  String get cloudNeedsCode => '在下方兑换优惠码即可启用云端。';
+
+  @override
+  String get cloudByInvitation => '此账户尚未启用云端。';
 }

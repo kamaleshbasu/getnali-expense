@@ -715,5 +715,93 @@
     }
   },
   "backupReminderTitle": "Back up your receipts",
-  "backupReminderBody": "They're only on this phone. Without a backup, uninstalling or losing the phone deletes them."
+  "backupReminderBody": "They're only on this phone. Without a backup, uninstalling or losing the phone deletes them.",
+  "storage": "Storage",
+  "whereReceiptsLive": "Where your receipts are kept",
+  "storagePhone": "On this phone (free)",
+  "storagePhoneBody": "Nothing leaves your phone. Back up to a file to move to a new phone.",
+  "storageCloud": "Cloud (paid)",
+  "storageCloudBody": "Receipts and images sync to every phone you sign in on. From US$2.99 a month.",
+  "storageCloudSignIn": "Sign in to use Cloud.",
+  "cloudPlans": "Cloud plans",
+  "cloudChangePlan": "Your plan",
+  "cloudTier": "Cloud {gb} GB",
+  "@cloudTier": {
+    "placeholders": {
+      "gb": {
+        "type": "int"
+      }
+    }
+  },
+  "perMonth": "{price} a month",
+  "@perMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscribe": "Subscribe",
+  "upgrade": "Upgrade",
+  "downgrade": "Downgrade",
+  "currentPlan": "Current",
+  "downgradeNote": "A downgrade starts at your next renewal. If you're over 5 GB then, nothing is deleted, but new uploads pause.",
+  "storeUnavailable": "The store isn't available right now. Try again later.",
+  "restorePurchases": "Restore purchases",
+  "manageSubscription": "Manage subscription",
+  "manageSubscriptionSub": "Cancel or change it in the App Store or Google Play.",
+  "cloudUsageTitle": "Cloud storage",
+  "cloudUsage": "{used} of {total} used",
+  "@cloudUsage": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudNearlyFull": "Your cloud storage is nearly full. Upgrade to 20 GB to keep syncing images.",
+  "cloudFull": "Your cloud storage is full. New images stay on this phone until you upgrade or free up space.",
+  "cloudPickPlan": "Pick a Cloud plan below first.",
+  "cloudActive": "Cloud is active. Syncing your receipts…",
+  "cloudSynced": "Receipts synced.",
+  "cloudSyncFailed": "Couldn't sync. {error}",
+  "@cloudSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasePending": "Purchase pending. Cloud turns on when the store confirms it.",
+  "purchaseFailed": "Purchase didn't go through. {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudOffTitle": "Keep receipts on this phone only?",
+  "cloudOffBody": "Images stored only in the cloud are downloaded to this phone first. Then the cloud copy is deleted, and other phones stop syncing. Your subscription isn't cancelled: do that in Manage subscription.",
+  "cloudOffConfirm": "Delete cloud copy",
+  "cloudOffDone": "Receipts are now kept on this phone only. Remember to back up.",
+  "cloudLapsedTitle": "Your Cloud plan has ended",
+  "cloudLapsedBody": "Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file.",
+  "promoCode": "Promo code",
+  "promoCodeSub": "Have a code for Cloud? Redeem it here.",
+  "redeem": "Redeem",
+  "promoRedeemed": "Code redeemed. Cloud is yours until {date}.",
+  "@promoRedeemed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCloudBodyPromo": "Receipts and images sync to every phone you sign in on. Available with a promo code.",
+  "cloudNeedsCode": "Redeem a promo code below to turn on Cloud.",
+  "cloudByInvitation": "Cloud isn't active on this account yet."
 }

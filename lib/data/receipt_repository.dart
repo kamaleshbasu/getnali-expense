@@ -43,8 +43,11 @@ class ReceiptOrigin {
 }
 
 class ReceiptRepository {
-  ReceiptRepository(this.db);
+  ReceiptRepository(this.db, {this.onDeleted});
   final AppDatabase db;
+
+  /// Told about each deleted receipt, so Cloud sync can delete it elsewhere.
+  final void Function(String id)? onDeleted;
   static const _uuid = Uuid();
 
   Stream<List<Category>> watchCategories() =>
@@ -292,21 +295,38 @@ class ReceiptRepository {
     return n;
   }
 
-  Future<void> updateItem(int id, ReceiptItemsCompanion changes) =>
-      (db.update(db.receiptItems)..where((i) => i.id.equals(id))).write(changes);
+  // Item edits mark their receipt as changed, so Cloud sync picks them up.
+  Future<void> _touchItem(int itemId) async {
+    final i = await (db.select(db.receiptItems)..where((t) => t.id.equals(itemId))).getSingleOrNull();
+    if (i != null) await _touch(i.receiptId);
+  }
 
-  Future<void> deleteItem(int id) => (db.delete(db.receiptItems)..where((i) => i.id.equals(id))).go();
+  Future<void> _touch(String receiptId) => (db.update(db.receipts)..where((r) => r.id.equals(receiptId)))
+      .write(ReceiptsCompanion(updatedAt: Value(DateTime.now())));
 
-  Future<void> addItem(String receiptId, String name, double amount) => db
-      .into(db.receiptItems)
-      .insert(
-        ReceiptItemsCompanion.insert(
-          receiptId: receiptId,
-          name: name,
-          amount: amount,
-          sortOrder: const Value(999),
-        ),
-      );
+  Future<void> updateItem(int id, ReceiptItemsCompanion changes) async {
+    await (db.update(db.receiptItems)..where((i) => i.id.equals(id))).write(changes);
+    await _touchItem(id);
+  }
+
+  Future<void> deleteItem(int id) async {
+    await _touchItem(id);
+    await (db.delete(db.receiptItems)..where((i) => i.id.equals(id))).go();
+  }
+
+  Future<void> addItem(String receiptId, String name, double amount) async {
+    await db
+        .into(db.receiptItems)
+        .insert(
+          ReceiptItemsCompanion.insert(
+            receiptId: receiptId,
+            name: name,
+            amount: amount,
+            sortOrder: const Value(999),
+          ),
+        );
+    await _touch(receiptId);
+  }
 
   /// Every receipt read from one shared file: "id", "id#2", "id#3"…
   Future<void> setStatusForSubmission(String submissionId, String status) =>
@@ -326,6 +346,7 @@ class ReceiptRepository {
   Future<void> deleteReceipt(String id) async {
     final r = await (db.select(db.receipts)..where((t) => t.id.equals(id))).getSingleOrNull();
     await (db.delete(db.receipts)..where((t) => t.id.equals(id))).go();
+    if (r != null) onDeleted?.call(id);
     final path = r?.imagePath;
     if (path != null) {
       final f = File(path);
