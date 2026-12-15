@@ -3,7 +3,7 @@
 > **For now Cloud is promo codes only.** Store purchases are built but hidden.
 > To show them, build with `STORE_PURCHASES=true` (add it to `config/env.json`).
 > Until then, sections 1 and 2 and the Apple/Google secrets can wait. The only
-> secrets you need are `PROMO_ADMIN_KEY` and `CRON_SECRET`.
+> secret you need is `PROMO_ADMIN_KEY`.
 
 Cloud is sold only through the App Store and Google Play. Two monthly tiers in
 one subscription group:
@@ -57,21 +57,20 @@ Don't paste them in chat.
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | the whole JSON key |
 | `ANDROID_PACKAGE_NAME` | the Android application id |
 | `STORE_WEBHOOK_KEY` | a long random string (also used in the two URLs above) |
-| `CRON_SECRET` | another long random string |
 | `PROMO_ADMIN_KEY` | a long random string (24+ characters) for the promo admin page |
 
 Then:
 
 ```sh
-supabase db push      # 20261214120000_cloud_sync.sql, 20261215090000_promo_codes.sql
+supabase db push      # cloud_sync, promo_codes, cloud_maintenance_cron migrations
 supabase functions deploy verify-purchase archive redeem-promo
 supabase functions deploy store-notifications cloud-maintenance promo-admin --no-verify-jwt
 ```
 
-Schedule the daily clean-up (Dashboard → Integrations → Cron, which enables
-`pg_cron` and `pg_net`): a daily HTTP POST to
-`https://<project>.supabase.co/functions/v1/cloud-maintenance` with the header
-`x-cron-secret: <CRON_SECRET>`.
+The daily clean-up is scheduled by the `cloud_maintenance_cron` migration
+(pg_cron, 03:15 UTC). Its secret is generated in Supabase Vault, so there's
+nothing to copy by hand. To check it ran: `select * from cron.job_run_details
+order by start_time desc limit 5;`
 
 ## How it behaves
 

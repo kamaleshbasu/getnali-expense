@@ -1,5 +1,6 @@
-// Daily housekeeping for the Cloud plan. Run once a day from Supabase Cron
-// (or any scheduler) with the header  x-cron-secret: <CRON_SECRET>.
+// Daily housekeeping for the Cloud plan. pg_cron calls it every day (see
+// migration 20261215100000_cloud_maintenance_cron.sql) with the header
+// x-cron-secret, which must match the secret kept in Vault.
 // Deploy with --no-verify-jwt.
 //   1. Re-checks plans that passed their end date (a missed renewal
 //      notification must not switch off a paying user; a promo year that
@@ -16,10 +17,9 @@ import { fetchSub, recomputeEntitlement, recordPurchase, type Store } from "../_
 const DAY = 24 * 3600 * 1000;
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET") || !Deno.env.get("CRON_SECRET")) {
-    return json({ error: "Forbidden." }, 403);
-  }
   const db = admin();
+  const { data: ok } = await db.rpc("cron_secret_ok", { p_secret: req.headers.get("x-cron-secret") ?? "" });
+  if (ok !== true) return json({ error: "Forbidden." }, 403);
   const now = Date.now();
   const out = { rechecked: 0, warned: 0, purged: 0, errors: 0 };
 
