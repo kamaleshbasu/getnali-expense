@@ -158,6 +158,22 @@ class StoreService {
     }
   }
 
+  /// Redeems a Cloud promo code for the signed-in account. Android only:
+  /// App Store rule 3.1.1 doesn't allow iOS apps to unlock features with
+  /// their own codes (iPhone users redeem on expenses.getnali.com/redeem).
+  /// Returns the date the plan runs to.
+  Future<DateTime> redeemPromo(String code) async {
+    try {
+      final res = await _sb.functions.invoke('redeem-promo', body: {'code': code.trim().toUpperCase()});
+      return DateTime.parse((res.data as Map)['until'] as String).toLocal();
+    } on FunctionException catch (e) {
+      final d = e.details;
+      throw Exception((d is Map ? d['error'] as String? : null) ?? "Couldn't redeem the code.");
+    }
+  }
+
+  static bool get canRedeemInApp => Platform.isAndroid;
+
   /// Sends the purchase to the server, which checks it with the store.
   Future<bool> verify(PurchaseDetails p) async {
     final body = Platform.isIOS || Platform.isMacOS

@@ -2,7 +2,8 @@
 // (or any scheduler) with the header  x-cron-secret: <CRON_SECRET>.
 // Deploy with --no-verify-jwt.
 //   1. Re-checks plans that passed their end date (a missed renewal
-//      notification must not switch off a paying user).
+//      notification must not switch off a paying user; a promo year that
+//      ended moves to the next live plan, or lapses).
 //   2. Emails people whose plan ended 23 days ago: their cloud copy is
 //      deleted in 7 days.
 //   3. Deletes the cloud copy (R2 images + synced records) 30 days after a
@@ -24,11 +25,11 @@ Deno.serve(async (req) => {
 
   // 1. Plans past their end date that still look active.
   const { data: stale } = await db.from("archive_entitlements").select("user_id")
-    .eq("active", true).in("store", ["app_store", "play"]).lt("expires_at", new Date(now).toISOString());
+    .eq("active", true).in("store", ["app_store", "play", "promo"]).lt("expires_at", new Date(now).toISOString());
   for (const e of stale ?? []) {
     try {
       const { data: buys } = await db.from("store_purchases").select("store, purchase_id")
-        .eq("user_id", e.user_id).neq("status", "replaced");
+        .eq("user_id", e.user_id).neq("status", "replaced").in("store", ["app_store", "play"]);
       for (const b of buys ?? []) {
         const sub = await fetchSub(b.store as Store, b.purchase_id);
         if (sub) await recordPurchase(db, e.user_id, sub);

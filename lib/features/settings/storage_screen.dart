@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:expenses/l10n/l10n.dart';
 
@@ -110,6 +111,39 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       if (mounted) showSnack(context, l.cloudSyncFailed('$e'));
     } finally {
       ref.invalidate(cloudUsageProvider);
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _redeem() async {
+    final l = context.l10n;
+    final ctl = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.promoCode),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(hintText: 'NALI-XXXX-XXXX'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: Text(l.redeem)),
+        ],
+      ),
+    );
+    if (code == null || code.trim().isEmpty || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final until = await ref.read(storeProvider)!.redeemPromo(code);
+      ref.invalidate(cloudUsageProvider);
+      if (mounted) showSnack(context, l.promoRedeemed(DateFormat.yMMMd().format(until)));
+      await _turnOnCloud();
+    } catch (e) {
+      if (mounted) showSnack(context, '$e'.replaceFirst('Exception: ', ''));
+    } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -271,6 +305,13 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             if (mounted) setState(() => _busy = false);
                           },
                   ),
+                  if (StoreService.canRedeemInApp)
+                    ListTile(
+                      leading: const Icon(Icons.redeem),
+                      title: Text(l.promoCode),
+                      subtitle: Text(l.promoCodeSub),
+                      onTap: _busy ? null : _redeem,
+                    ),
                   if (entitled)
                     ListTile(
                       leading: const Icon(Icons.manage_accounts_outlined),

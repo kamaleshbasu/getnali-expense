@@ -2126,6 +2126,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file.'**
   String get cloudLapsedBody;
+
+  /// No description provided for @promoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get promoCode;
+
+  /// No description provided for @promoCodeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a code for Cloud? Redeem it here.'**
+  String get promoCodeSub;
+
+  /// No description provided for @redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get redeem;
+
+  /// No description provided for @promoRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Code redeemed. Cloud is yours until {date}.'**
+  String promoRedeemed(String date);
 }
 
 class _AppLocalizationsDelegate

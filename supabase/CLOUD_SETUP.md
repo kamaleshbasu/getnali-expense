@@ -53,13 +53,14 @@ Don't paste them in chat.
 | `ANDROID_PACKAGE_NAME` | the Android application id |
 | `STORE_WEBHOOK_KEY` | a long random string (also used in the two URLs above) |
 | `CRON_SECRET` | another long random string |
+| `PROMO_ADMIN_KEY` | a long random string (24+ characters) for the promo admin page |
 
 Then:
 
 ```sh
-supabase db push                                   # 20261214120000_cloud_sync.sql
-supabase functions deploy verify-purchase archive
-supabase functions deploy store-notifications cloud-maintenance --no-verify-jwt
+supabase db push      # 20261214120000_cloud_sync.sql, 20261215090000_promo_codes.sql
+supabase functions deploy verify-purchase archive redeem-promo
+supabase functions deploy store-notifications cloud-maintenance promo-admin --no-verify-jwt
 ```
 
 Schedule the daily clean-up (Dashboard → Integrations → Cron, which enables
@@ -80,3 +81,25 @@ Schedule the daily clean-up (Dashboard → Integrations → Cron, which enables
   email warning. At 30 days, the cloud copy (images and records) is deleted.
 - **Beta access by hand:** an `archive_entitlements` row with `store = 'manual'`
   isn't touched by the store checks.
+
+## Promo codes
+
+Each code gives one plan (5 GB or 20 GB) for a set time (1 year by default).
+
+- **Making codes:** open `https://expenses.getnali.com/admin`, enter `PROMO_ADMIN_KEY`, pick
+  the plan, how many codes, the length (365 days), uses per code, an optional
+  redeem-by date and a note. Then copy the codes or download them as CSV. The same page
+  lists every code and how many times it has been used, and can disable a code.
+  The page isn't indexed, and the key stays in that browser tab.
+- **Redeeming:**
+  - **Android app:** Settings → Storage → Promo code.
+  - **iPhone:** `https://expenses.getnali.com/redeem` (email + code). The iOS app has
+    no code box because App Store rule 3.1.1 rejects apps that unlock features with
+    their own codes. Don't mention the website inside the iOS app either.
+  - A code works only for an existing account (the email must have signed in once).
+- **How it works:** redeeming adds a `promo` plan that runs for the code's
+  length. A second code for the same tier extends the end date. If someone has
+  both a promo and a store subscription, the bigger plan wins. When the promo
+  year ends, the usual lapse rules apply (warning at 23 days, deletion at 30).
+- The web pages need `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` set in Vercel.

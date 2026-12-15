@@ -1230,4 +1230,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cloudLapsedBody =>
       'Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file.';
+
+  @override
+  String get promoCode => 'Promo code';
+
+  @override
+  String get promoCodeSub => 'Have a code for Cloud? Redeem it here.';
+
+  @override
+  String get redeem => 'Redeem';
+
+  @override
+  String promoRedeemed(String date) {
+    return 'Code redeemed. Cloud is yours until $date.';
+  }
 }

@@ -337,5 +337,9 @@
   "cloudOffConfirm": "删除云端副本",
   "cloudOffDone": "收据现在只保存在此手机上。记得备份。",
   "cloudLapsedTitle": "你的云端套餐已结束",
-  "cloudLapsedBody": "同步已停止。此手机上的收据是安全的。套餐结束 30 天后会删除云端副本：请续订或备份到文件。"
+  "cloudLapsedBody": "同步已停止。此手机上的收据是安全的。套餐结束 30 天后会删除云端副本：请续订或备份到文件。",
+  "promoCode": "优惠码",
+  "promoCodeSub": "有云端兑换码？在这里兑换。",
+  "redeem": "兑换",
+  "promoRedeemed": "兑换成功。云端可用至 {date}。"
 }

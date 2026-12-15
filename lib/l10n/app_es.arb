@@ -337,5 +337,9 @@
   "cloudOffConfirm": "Borrar copia en la nube",
   "cloudOffDone": "Ahora los recibos se guardan solo en este teléfono. Recuerda hacer copias.",
   "cloudLapsedTitle": "Tu plan de nube ha terminado",
-  "cloudLapsedBody": "La sincronización se ha detenido. Tus recibos en este teléfono están a salvo. La copia en la nube se borra 30 días después del fin del plan: renueva o haz una copia en un archivo."
+  "cloudLapsedBody": "La sincronización se ha detenido. Tus recibos en este teléfono están a salvo. La copia en la nube se borra 30 días después del fin del plan: renueva o haz una copia en un archivo.",
+  "promoCode": "Código promocional",
+  "promoCodeSub": "¿Tienes un código para la nube? Canjéalo aquí.",
+  "redeem": "Canjear",
+  "promoRedeemed": "Código canjeado. Tienes la nube hasta el {date}."
 }

@@ -1173,4 +1173,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get cloudLapsedBody =>
       '同期は停止しました。この端末のレシートは安全です。クラウドのコピーはプラン終了の30日後に削除されます。更新するか、ファイルにバックアップしてください。';
+
+  @override
+  String get promoCode => 'プロモコード';
+
+  @override
+  String get promoCodeSub => 'クラウドのコードをお持ちの方はこちらで引き換え。';
+
+  @override
+  String get redeem => '引き換え';
+
+  @override
+  String promoRedeemed(String date) {
+    return 'コードを引き換えました。$dateまでクラウドを利用できます。';
+  }
 }

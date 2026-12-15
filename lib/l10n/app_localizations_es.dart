@@ -1238,4 +1238,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cloudLapsedBody =>
       'La sincronización se ha detenido. Tus recibos en este teléfono están a salvo. La copia en la nube se borra 30 días después del fin del plan: renueva o haz una copia en un archivo.';
+
+  @override
+  String get promoCode => 'Código promocional';
+
+  @override
+  String get promoCodeSub => '¿Tienes un código para la nube? Canjéalo aquí.';
+
+  @override
+  String get redeem => 'Canjear';
+
+  @override
+  String promoRedeemed(String date) {
+    return 'Código canjeado. Tienes la nube hasta el $date.';
+  }
 }

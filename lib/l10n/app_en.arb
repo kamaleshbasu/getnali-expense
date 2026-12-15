@@ -789,5 +789,16 @@
   "cloudOffConfirm": "Delete cloud copy",
   "cloudOffDone": "Receipts are now kept on this phone only. Remember to back up.",
   "cloudLapsedTitle": "Your Cloud plan has ended",
-  "cloudLapsedBody": "Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file."
+  "cloudLapsedBody": "Syncing has stopped. Your receipts on this phone are safe. The cloud copy is deleted 30 days after the plan ends: renew, or back up to a file.",
+  "promoCode": "Promo code",
+  "promoCodeSub": "Have a code for Cloud? Redeem it here.",
+  "redeem": "Redeem",
+  "promoRedeemed": "Code redeemed. Cloud is yours until {date}.",
+  "@promoRedeemed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

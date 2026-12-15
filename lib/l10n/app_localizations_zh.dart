@@ -1160,4 +1160,18 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get cloudLapsedBody =>
       '同步已停止。此手机上的收据是安全的。套餐结束 30 天后会删除云端副本：请续订或备份到文件。';
+
+  @override
+  String get promoCode => '优惠码';
+
+  @override
+  String get promoCodeSub => '有云端兑换码？在这里兑换。';
+
+  @override
+  String get redeem => '兑换';
+
+  @override
+  String promoRedeemed(String date) {
+    return '兑换成功。云端可用至 $date。';
+  }
 }
