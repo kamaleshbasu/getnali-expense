@@ -1,5 +1,5 @@
--- Promo codes for the Cloud plan. Created by an admin (promo-admin function
--- or the SQL below); each grants a tier for a fixed time (default 1 year).
+-- Promo codes for the Cloud plan. Created only from the admin's own machine
+-- (scripts/promo-codes.mjs with the service-role key, or the SQL below); each grants a tier for a fixed time (default 1 year).
 -- Redeeming one adds a 'promo' row to store_purchases, so the entitlement
 -- logic treats it like any other plan (the biggest live plan wins).
 

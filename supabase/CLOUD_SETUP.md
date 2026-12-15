@@ -2,8 +2,8 @@
 
 > **For now Cloud is promo codes only.** Store purchases are built but hidden.
 > To show them, build with `STORE_PURCHASES=true` (add it to `config/env.json`).
-> Until then, sections 1 and 2 and the Apple/Google secrets can wait. The only
-> secret you need is `PROMO_ADMIN_KEY`.
+> Until then, sections 1 and 2 and the Apple/Google secrets can wait, and no
+> secrets are needed at all.
 
 Cloud is sold only through the App Store and Google Play. Two monthly tiers in
 one subscription group:
@@ -57,14 +57,13 @@ Don't paste them in chat.
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | the whole JSON key |
 | `ANDROID_PACKAGE_NAME` | the Android application id |
 | `STORE_WEBHOOK_KEY` | a long random string (also used in the two URLs above) |
-| `PROMO_ADMIN_KEY` | a long random string (24+ characters) for the promo admin page |
 
 Then:
 
 ```sh
 supabase db push      # cloud_sync, promo_codes, cloud_maintenance_cron migrations
 supabase functions deploy verify-purchase archive redeem-promo
-supabase functions deploy store-notifications cloud-maintenance promo-admin --no-verify-jwt
+supabase functions deploy store-notifications cloud-maintenance --no-verify-jwt
 ```
 
 The daily clean-up is scheduled by the `cloud_maintenance_cron` migration
@@ -90,25 +89,23 @@ order by start_time desc limit 5;`
 
 Each code gives one plan (5 GB or 20 GB) for a set time (1 year by default).
 
-- **Making codes from your computer** (Node 18+, nothing to install):
+- **Making codes: only from your computer.** There's no public page or
+  endpoint for creating codes. The script writes straight to the database with
+  your service-role key, which stays on your machine (Node 18+, nothing to
+  install):
 
   ```sh
   export SUPABASE_URL=https://<project>.supabase.co
-  export PROMO_ADMIN_KEY=<same value as the secret>
+  export SUPABASE_SERVICE_ROLE_KEY=<Dashboard → Project Settings → API keys>
   node scripts/promo-codes.mjs create --plan 20gb --count 25 --note "launch partners"
   node scripts/promo-codes.mjs create --plan 5gb --count 1 --uses 100 --until 2027-03-31
-  node scripts/promo-codes.mjs list
+  node scripts/promo-codes.mjs list            # add --csv all.csv to save it
   node scripts/promo-codes.mjs disable NALI-ABCD-EFGH
   ```
 
-  `create` prints the codes and saves a CSV next to you. Options: `--days`
-  (default 365), `--uses` per code (default 1), `--until` (last redeem date),
-  `--note`, `--prefix`.
-- **Or from a browser:** open `https://expenses.getnali.com/admin`, enter `PROMO_ADMIN_KEY`, pick
-  the plan, how many codes, the length (365 days), uses per code, an optional
-  redeem-by date and a note. Then copy the codes or download them as CSV. The same page
-  lists every code and how many times it has been used, and can disable a code.
-  The page isn't indexed, and the key stays in that browser tab.
+  `create` prints the codes and saves a CSV. Options: `--days` (default 365),
+  `--uses` per code (default 1), `--until` (last redeem date), `--note`,
+  `--prefix`. Never commit the service-role key or put it in the app or website.
 - **Redeeming:**
   - **Android app:** Settings → Storage → Promo code.
   - **iPhone:** `https://expenses.getnali.com/redeem` (email + code). The iOS app has
